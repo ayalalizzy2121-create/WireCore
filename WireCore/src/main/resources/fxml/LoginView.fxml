@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="hn.unah.choluteca.lab.controller.LoginController"
+      styleClass="login-shell">
+
+    <!-- Panel izquierdo institucional UNAH -->
+    <VBox styleClass="login-hero-pane" spacing="18" prefWidth="370" minWidth="370">
+        <VBox spacing="6">
+            <StackPane fx:id="emblemHolder" alignment="CENTER_LEFT" minHeight="42"/>
+            <Label text="UNAH · CHOLUTECA" styleClass="login-hero-sub"/>
+            <Label text="Wire Core" styleClass="login-hero-title"/>
+            <Label text="Gestión ágil de préstamos, kits de laboratorio e inventario en tiempo real."
+                   styleClass="login-hero-desc" wrapText="true"/>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <VBox spacing="10">
+            <VBox styleClass="login-feature-pill">
+                <Label text="• Gestión única y control centralizado del laboratorio" styleClass="login-feature-text" wrapText="true"/>
+            </VBox>
+            <VBox styleClass="login-feature-pill">
+                <Label text="• Préstamos exclusivos para estudiantes UNAH Choluteca" styleClass="login-feature-text" wrapText="true"/>
+            </VBox>
+            <VBox styleClass="login-feature-pill">
+                <Label text="• Validación nacional Honduras y 25 tablas normalizadas" styleClass="login-feature-text" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </VBox>
+
+    <!-- Panel derecho formulario limpio -->
+    <VBox styleClass="login-form-pane" spacing="14" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+        <VBox spacing="3">
+            <Label text="Iniciar Sesión" styleClass="login-title"/>
+            <Label text="Acceso de administración — Encargado Único del Laboratorio" styleClass="login-subtitle" wrapText="true"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Usuario institucional" styleClass="form-label"/>
+            <TextField fx:id="txtUsuario" promptText="Ej. wilson"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Contraseña" styleClass="form-label"/>
+            <PasswordField fx:id="txtPassword" promptText="Ingrese su contraseña" onAction="#handleLogin"/>
+        </VBox>
+
+        <Label fx:id="lblError" styleClass="form-error-banner" wrapText="true" managed="false" visible="false"/>
+
+        <Button text="Ingresar a Wire Core" styleClass="btn-primary"
+                maxWidth="Infinity" defaultButton="true" onAction="#handleLogin"/>
+
+        <VBox fx:id="boxCredencialesPrueba" styleClass="demo-cred-box" spacing="8">
+            <Label text="Acceso directo visible (Encargado Único):" styleClass="form-label"/>
+            <Button styleClass="demo-cred-btn" maxWidth="Infinity" onAction="#handleDemoWilson">
+                <graphic>
+                    <VBox spacing="1">
+                        <Label text="Ph.D. Wilson Octavio Villanueva Castillo · Encargado Único" styleClass="demo-cred-title"/>
+                        <Label text="Usuario: wilson   |   Contraseña: Lab123!" styleClass="demo-cred-meta"/>
+                    </VBox>
+                </graphic>
+            </Button>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+        <Separator/>
+
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label fx:id="lblEstadoBD" text="Verificando conexión MySQL..." styleClass="page-subtitle"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Configurar BD" styleClass="btn-ghost" onAction="#handleConfigurarBD"/>
+        </HBox>
+    </VBox>
+</HBox>

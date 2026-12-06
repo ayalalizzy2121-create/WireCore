@@ -1,0 +1,393 @@
+package hn.unah.choluteca.lab.controller;
+
+import hn.unah.choluteca.lab.dao.IncidenciaDAO;
+import hn.unah.choluteca.lab.dao.RecursoDAO;
+import hn.unah.choluteca.lab.dao.UsuarioDAO;
+import hn.unah.choluteca.lab.model.Incidencia;
+import hn.unah.choluteca.lab.model.Recurso;
+import hn.unah.choluteca.lab.model.UsuarioSolicitante;
+import hn.unah.choluteca.lab.service.NotificacionService;
+import hn.unah.choluteca.lab.util.AlertUtil;
+import hn.unah.choluteca.lab.util.DateTimeUtil;
+import hn.unah.choluteca.lab.util.SessionManager;
+import hn.unah.choluteca.lab.util.UiUtil;
+import hn.unah.choluteca.lab.util.ValidationUtil;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+public class IncidenciasController {
+
+    @FXML private ComboBox<String> cmbEstadoFiltro;
+    @FXML private ComboBox<String> cmbTipoFiltro;
+    @FXML private Button btnNotificarCorreo;
+    @FXML private Button btnNuevaIncidencia;
+    @FXML private Button btnResolverIncidencia;
+    @FXML private Label lblResumenIncidencias;
+
+    @FXML private TableView<Incidencia> tblIncidencias;
+    @FXML private TableColumn<Incidencia, Integer> colId;
+    @FXML private TableColumn<Incidencia, String> colEstado;
+    @FXML private TableColumn<Incidencia, String> colTipo;
+    @FXML private TableColumn<Incidencia, String> colSeveridad;
+    @FXML private TableColumn<Incidencia, String> colRecurso;
+    @FXML private TableColumn<Incidencia, String> colResponsable;
+    @FXML private TableColumn<Incidencia, String> colResolucion;
+    @FXML private TableColumn<Incidencia, String> colMonto;
+    @FXML private TableColumn<Incidencia, String> colFecha;
+    @FXML private TableColumn<Incidencia, String> colDescripcion;
+
+    private final IncidenciaDAO incidenciaDAO = new IncidenciaDAO();
+    private final RecursoDAO recursoDAO = new RecursoDAO();
+    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
+    private final NotificacionService notificacionService = new NotificacionService();
+
+    @FXML
+    public void initialize() {
+        cmbEstadoFiltro.setItems(FXCollections.observableArrayList("TODOS", "ABIERTA", "EN_SEGUIMIENTO", "RESUELTA"));
+        cmbEstadoFiltro.setValue("TODOS");
+
+        cmbTipoFiltro.setItems(FXCollections.observableArrayList(
+                "TODOS", "RETRASO_DEVOLUCION", "DANO_FISICO", "FALLA_DESGASTE", "EXTRAVIO_PERDIDA"));
+        cmbTipoFiltro.setValue("TODOS");
+
+        boolean puedeOperar = SessionManager.canOperateLoansAndInventory();
+        btnNuevaIncidencia.setDisable(!puedeOperar);
+        btnResolverIncidencia.setDisable(!puedeOperar);
+
+        configurarTabla();
+
+        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> cargarIncidencias());
+        cmbTipoFiltro.valueProperty().addListener((o, ov, nv) -> cargarIncidencias());
+
+        cargarIncidencias();
+    }
+
+    private void configurarTabla() {
+        UiUtil.setEmptyPlaceholder(tblIncidencias, "No hay incidencias registradas para el filtro seleccionado.");
+
+        colId.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getIdIncidencia()));
+        colEstado.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEstadoIncidencia()));
+        colEstado.setCellFactory(UiUtil.createBadgeColumnCell());
+        colTipo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTipoIncidencia()));
+        colTipo.setCellFactory(UiUtil.createBadgeColumnCell());
+        colSeveridad.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getSeveridad()));
+        colSeveridad.setCellFactory(UiUtil.createBadgeColumnCell());
+        colRecurso.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getNumeroInventario() + " · " + d.getValue().getRecursoNombre()));
+        colResponsable.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getResponsableNombre() == null
+                        ? "Uso / Desgaste Interno"
+                        : d.getValue().getResponsableIdentificador() + " · " + d.getValue().getResponsableNombre()));
+        colResolucion.setCellValueFactory(d -> new SimpleStringProperty(UiUtil.formatEnum(d.getValue().getResolucionRequerida())));
+        colMonto.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().getMontoEstimado() == null ? "—" : d.getValue().getMontoEstimado().toPlainString()));
+        colFecha.setCellValueFactory(d -> new SimpleStringProperty(DateTimeUtil.format(d.getValue().getFechaReporte())));
+        colDescripcion.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getDescripcion()));
+
+        tblIncidencias.setRowFactory(tv -> {
+            TableRow<Incidencia> row = new TableRow<>();
+            row.setOnMouseClicked(ev -> {
+                if (ev.getClickCount() == 2 && !row.isEmpty() && SessionManager.canOperateLoansAndInventory()) {
+                    handleResolverIncidencia();
+                }
+            });
+            return row;
+        });
+    }
+
+    @FXML
+    private void handleLimpiar() {
+        cmbEstadoFiltro.setValue("TODOS");
+        cmbTipoFiltro.setValue("TODOS");
+        cargarIncidencias();
+    }
+
+    @FXML
+    private void cargarIncidencias() {
+        try {
+            List<Incidencia> list = incidenciaDAO.listar(
+                    cmbEstadoFiltro.getValue(),
+                    cmbTipoFiltro.getValue(),
+                    SessionManager.getCustodioFilterId()
+            );
+            tblIncidencias.setItems(FXCollections.observableArrayList(list));
+            lblResumenIncidencias.setText(list.size() + " incidencia(s)");
+        } catch (SQLException ex) {
+            AlertUtil.error("Error de consulta", "No se pudieron cargar las incidencias: " + ex.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleNuevaIncidencia() {
+        List<Recurso> recursos;
+        List<UsuarioSolicitante> usuarios;
+        try {
+            recursos = recursoDAO.listar("", 0, SessionManager.getCustodioFilterId(), "TODOS", true);
+            usuarios = usuarioDAO.listar("", "TODOS", true);
+        } catch (SQLException ex) {
+            AlertUtil.error("Error", ex.getMessage());
+            return;
+        }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Registrar Incidencia Manual");
+        ButtonType btnGuardar = new ButtonType("Registrar Incidencia", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnGuardar, ButtonType.CANCEL);
+
+        ComboBox<Recurso> cmbRecurso = new ComboBox<>(FXCollections.observableArrayList(recursos));
+        cmbRecurso.setMaxWidth(Double.MAX_VALUE);
+        ComboBox<UsuarioSolicitante> cmbResp = new ComboBox<>(FXCollections.observableArrayList(usuarios));
+        cmbResp.setMaxWidth(Double.MAX_VALUE);
+        CheckBox chkSinResponsable = new CheckBox("Sin responsable individual (desgaste natural / falla técnica)");
+        chkSinResponsable.selectedProperty().addListener((o, ov, nv) -> {
+            cmbResp.setDisable(nv);
+            if (nv) cmbResp.setValue(null);
+        });
+
+        ComboBox<String> cmbTipo = new ComboBox<>(FXCollections.observableArrayList(
+                "FALLA_DESGASTE", "DANO_FISICO", "EXTRAVIO_PERDIDA", "RETRASO_DEVOLUCION"));
+        cmbTipo.setMaxWidth(Double.MAX_VALUE);
+        cmbTipo.setValue("FALLA_DESGASTE");
+        ComboBox<String> cmbSev = new ComboBox<>(FXCollections.observableArrayList("LEVE", "MODERADA", "GRAVE"));
+        cmbSev.setMaxWidth(Double.MAX_VALUE);
+        cmbSev.setValue("MODERADA");
+        ComboBox<String> cmbAccion = new ComboBox<>(FXCollections.observableArrayList(
+                "NINGUNA", "ENVIAR_REPARACION", "DAR_DE_BAJA"));
+        cmbAccion.setMaxWidth(Double.MAX_VALUE);
+        cmbAccion.setValue("ENVIAR_REPARACION");
+        ComboBox<String> cmbResol = new ComboBox<>(FXCollections.observableArrayList(
+                "REPARACION_INTERNA", "REPOSICION", "PAGO", "NINGUNA"));
+        cmbResol.setMaxWidth(Double.MAX_VALUE);
+        cmbResol.setValue("REPARACION_INTERNA");
+        TextField txtMonto = new TextField();
+        txtMonto.setPromptText("Opcional (L)");
+        TextArea txtDesc = new TextArea();
+        txtDesc.setPromptText("Describa el daño, falla por desgaste o extravío...");
+        txtDesc.setPrefRowCount(3);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(12);
+        grid.setVgap(8);
+        ColumnConstraints c1 = new ColumnConstraints();
+        c1.setPercentWidth(50);
+        c1.setHgrow(Priority.ALWAYS);
+        ColumnConstraints c2 = new ColumnConstraints();
+        c2.setPercentWidth(50);
+        c2.setHgrow(Priority.ALWAYS);
+        grid.getColumnConstraints().addAll(c1, c2);
+
+        grid.add(UiUtil.createField("Recurso afectado *", cmbRecurso), 0, 0, 2, 1);
+        grid.add(UiUtil.createField("Responsable", cmbResp), 0, 1, 2, 1);
+        grid.add(chkSinResponsable, 0, 2, 2, 1);
+        grid.add(UiUtil.createField("Tipo de incidencia", cmbTipo), 0, 3);
+        grid.add(UiUtil.createField("Severidad", cmbSev), 1, 3);
+        grid.add(UiUtil.createField("Acción en inventario", cmbAccion), 0, 4);
+        grid.add(UiUtil.createField("Resolución requerida", cmbResol), 1, 4);
+        grid.add(UiUtil.createField("Monto estimado (L)", txtMonto), 0, 5);
+        grid.add(UiUtil.createField("Descripción detallada *", txtDesc), 0, 6, 2, 1);
+
+        CheckBox chkNotificar = new CheckBox("Notificar por correo HTML al responsable (si aplica)");
+        chkNotificar.setSelected(true);
+        grid.add(chkNotificar, 0, 7, 2, 1);
+
+        Label lblErr = UiUtil.createInlineErrorLabel();
+        VBox box = new VBox(12,
+                UiUtil.createSectionCard("!", "Datos de la incidencia", grid),
+                lblErr
+        );
+        box.setPadding(new Insets(14));
+        box.setPrefWidth(580);
+        dialog.getDialogPane().setContent(box);
+
+        UiUtil.styleDialog(dialog, "Registrar Incidencia Manual",
+                "Reporte de daño, falla por desgaste de vida útil o extravío", btnGuardar);
+
+        UiUtil.attachValidation(dialog, btnGuardar, () -> {
+            if (cmbRecurso.getValue() == null || ValidationUtil.isBlank(txtDesc.getText())) {
+                return "Seleccione el recurso afectado e ingrese una descripción.";
+            }
+            try {
+                ValidationUtil.parseOptionalNonNegativeDecimal(txtMonto.getText());
+            } catch (IllegalArgumentException ex) {
+                return ex.getMessage();
+            }
+            return null;
+        }, lblErr);
+
+        Optional<ButtonType> res = dialog.showAndWait();
+        if (res.isPresent() && res.get() == btnGuardar) {
+            try {
+                BigDecimal monto = ValidationUtil.parseOptionalNonNegativeDecimal(txtMonto.getText());
+                Integer idResp = (!chkSinResponsable.isSelected() && cmbResp.getValue() != null)
+                        ? cmbResp.getValue().getIdUsuario() : null;
+
+                int idNueva = incidenciaDAO.registrarManual(
+                        cmbRecurso.getValue().getIdRecurso(),
+                        idResp,
+                        SessionManager.getCurrentCustodio().getIdCustodio(),
+                        cmbTipo.getValue(),
+                        cmbSev.getValue(),
+                        txtDesc.getText().trim(),
+                        cmbAccion.getValue(),
+                        cmbResol.getValue(),
+                        monto
+                );
+                cargarIncidencias();
+                UiUtil.showToast("Incidencia #" + idNueva + " registrada correctamente.", UiUtil.ToastType.SUCCESS);
+                if (chkNotificar.isSelected() && idResp != null) {
+                    incidenciaDAO.listar("TODOS", "TODOS", SessionManager.getCustodioFilterId()).stream()
+                            .filter(i -> i.getIdIncidencia() == idNueva)
+                            .findFirst()
+                            .ifPresent(this::enviarNotificacionIncidencia);
+                }
+            } catch (SQLException ex) {
+                AlertUtil.error("Error", ex.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    private void handleNotificarCorreo() {
+        Incidencia sel = tblIncidencias.getSelectionModel().getSelectedItem();
+        if (sel == null) {
+            AlertUtil.warning("Selección requerida", "Seleccione una incidencia de la tabla para notificar por correo.");
+            return;
+        }
+        enviarNotificacionIncidencia(sel);
+    }
+
+    private void enviarNotificacionIncidencia(Incidencia inc) {
+        UiUtil.showToast("Generando notificación de incidencia #" + inc.getIdIncidencia() + "...", UiUtil.ToastType.INFO);
+        notificacionService.notificarIncidencia(inc, res -> {
+            if (res.esExitoso()) {
+                UiUtil.showToast(res.mensaje(), UiUtil.ToastType.SUCCESS);
+                if (!res.enviadoPorSmtp() && res.archivoVistaPrevia() != null) {
+                    try {
+                        notificacionService.getHtmlService().abrirEnNavegador(res.archivoVistaPrevia());
+                    } catch (IOException ignored) {
+                    }
+                }
+            } else {
+                AlertUtil.warning("Error al notificar incidencia", res.error());
+            }
+        });
+    }
+
+    @FXML
+    private void handleResolverIncidencia() {
+        Incidencia sel = tblIncidencias.getSelectionModel().getSelectedItem();
+        if (sel == null) {
+            AlertUtil.warning("Selección requerida", "Seleccione una incidencia de la tabla.");
+            return;
+        }
+        if (!SessionManager.canManageCustodio(sel.getIdCustodioRecurso())) {
+            AlertUtil.warning("Custodia descentralizada",
+                    "Solo el custodio del recurso o Jefatura puede actualizar o resolver esta incidencia.");
+            return;
+        }
+
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Seguimiento / Resolución de Incidencia #" + sel.getIdIncidencia());
+        ButtonType btnAplicar = new ButtonType("Guardar Resolución", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(btnAplicar, ButtonType.CANCEL);
+
+        ComboBox<String> cmbEstado = new ComboBox<>(FXCollections.observableArrayList(
+                "ABIERTA", "EN_SEGUIMIENTO", "RESUELTA"));
+        cmbEstado.setMaxWidth(Double.MAX_VALUE);
+        cmbEstado.setValue("RESUELTA");
+
+        ComboBox<String> cmbResol = new ComboBox<>(FXCollections.observableArrayList(
+                "REPOSICION", "PAGO", "REPARACION_INTERNA", "NINGUNA"));
+        cmbResol.setMaxWidth(Double.MAX_VALUE);
+        cmbResol.setValue(sel.getResolucionRequerida());
+
+        TextField txtMonto = new TextField(sel.getMontoEstimado() == null ? "" : sel.getMontoEstimado().toPlainString());
+        TextArea txtObs = new TextArea(sel.getObservacionesResolucion() == null ? "" : sel.getObservacionesResolucion());
+        txtObs.setPromptText("Documente reposición, comprobante de pago o reparación realizada...");
+        txtObs.setPrefRowCount(3);
+        CheckBox chkRestaurar = new CheckBox("Reincorporar recurso como DISPONIBLE (si estaba En reparación)");
+
+        GridPane grid = new GridPane();
+        grid.setHgap(12);
+        grid.setVgap(8);
+        ColumnConstraints c1 = new ColumnConstraints();
+        c1.setPercentWidth(50);
+        c1.setHgrow(Priority.ALWAYS);
+        ColumnConstraints c2 = new ColumnConstraints();
+        c2.setPercentWidth(50);
+        c2.setHgrow(Priority.ALWAYS);
+        grid.getColumnConstraints().addAll(c1, c2);
+
+        grid.add(UiUtil.createField("Nuevo Estado", cmbEstado), 0, 0);
+        grid.add(UiUtil.createField("Resolución aplicada", cmbResol), 1, 0);
+        grid.add(UiUtil.createField("Monto (L)", txtMonto), 0, 1);
+        grid.add(UiUtil.createField("Observaciones de resolución", txtObs), 0, 2, 2, 1);
+        grid.add(chkRestaurar, 0, 3, 2, 1);
+
+        Label lblErr = UiUtil.createInlineErrorLabel();
+        VBox box = new VBox(12,
+                UiUtil.createSectionCard("R", "Resolución y reincorporación de recurso", grid),
+                lblErr
+        );
+        box.setPadding(new Insets(14));
+        box.setPrefWidth(560);
+        dialog.getDialogPane().setContent(box);
+
+        UiUtil.styleDialog(dialog, "Seguimiento / Resolución #" + sel.getIdIncidencia(),
+                sel.getNumeroInventario() + " — " + sel.getRecursoNombre(), btnAplicar);
+
+        UiUtil.attachValidation(dialog, btnAplicar, () -> {
+            try {
+                ValidationUtil.parseOptionalNonNegativeDecimal(txtMonto.getText());
+            } catch (IllegalArgumentException ex) {
+                return ex.getMessage();
+            }
+            return null;
+        }, lblErr);
+
+        Optional<ButtonType> res = dialog.showAndWait();
+        if (res.isPresent() && res.get() == btnAplicar) {
+            try {
+                BigDecimal monto = ValidationUtil.parseOptionalNonNegativeDecimal(txtMonto.getText());
+                incidenciaDAO.resolver(
+                        sel.getIdIncidencia(),
+                        SessionManager.getCurrentCustodio().getIdCustodio(),
+                        cmbEstado.getValue(),
+                        cmbResol.getValue(),
+                        monto,
+                        ValidationUtil.safeTrim(txtObs.getText()),
+                        chkRestaurar.isSelected()
+                );
+                cargarIncidencias();
+                UiUtil.showToast("Incidencia #" + sel.getIdIncidencia() + " actualizada.", UiUtil.ToastType.SUCCESS);
+            } catch (SQLException ex) {
+                AlertUtil.error("Error", ex.getMessage());
+            }
+        }
+    }
+}

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="hn.unah.choluteca.lab.controller.LoginController"
+      styleClass="login-shell">
+
+    <!-- Panel izquierdo institucional UNAH -->
+    <VBox styleClass="login-hero-pane" spacing="18" prefWidth="370" minWidth="370">
+        <VBox spacing="6">
+            <StackPane fx:id="emblemHolder" alignment="CENTER_LEFT" minHeight="42"/>
+            <Label text="UNAH · CHOLUTECA" styleClass="login-hero-sub"/>
+            <Label text="Wire Core" styleClass="login-hero-title"/>
+            <Label text="Gestión ágil de préstamos, kits de laboratorio e inventario en tiempo real."
+                   styleClass="login-hero-desc" wrapText="true"/>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <VBox spacing="10">
+            <VBox styleClass="login-feature-pill">
+                <Label text="• Custodia descentralizada y respaldo docente" styleClass="login-feature-text" wrapText="true"/>
+            </VBox>
+            <VBox styleClass="login-feature-pill">
+                <Label text="• Control de kits, vida útil y bloqueos automáticos" styleClass="login-feature-text" wrapText="true"/>
+            </VBox>
+            <VBox styleClass="login-feature-pill">
+                <Label text="• Persistencia segura 100% en procedimientos MySQL" styleClass="login-feature-text" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </VBox>
+
+    <!-- Panel derecho formulario limpio -->
+    <VBox styleClass="login-form-pane" spacing="14" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+        <VBox spacing="3">
+            <Label text="Iniciar Sesión" styleClass="login-title"/>
+            <Label text="Acceso exclusivo para custodios, jefatura y auditoría" styleClass="login-subtitle" wrapText="true"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Usuario institucional" styleClass="form-label"/>
+            <TextField fx:id="txtUsuario" promptText="Ej. dorian, wilson, victor o auditoria"/>
+        </VBox>
+
+        <VBox spacing="5">
+            <Label text="Contraseña" styleClass="form-label"/>
+            <PasswordField fx:id="txtPassword" promptText="Ingrese su contraseña" onAction="#handleLogin"/>
+        </VBox>
+
+        <Label fx:id="lblError" styleClass="form-error-banner" wrapText="true" managed="false" visible="false"/>
+
+        <Button text="Ingresar a Wire Core" styleClass="btn-primary"
+                maxWidth="Infinity" defaultButton="true" onAction="#handleLogin"/>
+
+        <VBox fx:id="boxCredencialesPrueba" styleClass="demo-cred-box" spacing="8">
+            <Label text="Credenciales de prueba visibles (clic para entrar directo):" styleClass="form-label"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                    <ColumnConstraints percentWidth="50" hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Button styleClass="demo-cred-btn" maxWidth="Infinity" onAction="#handleDemoDorian"
+                        GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <graphic>
+                        <VBox spacing="1">
+                            <Label text="Ing. Dorian · Jefatura" styleClass="demo-cred-title"/>
+                            <Label text="dorian  |  Admin123!" styleClass="demo-cred-meta"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+
+                <Button styleClass="demo-cred-btn" maxWidth="Infinity" onAction="#handleDemoWilson"
+                        GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <graphic>
+                        <VBox spacing="1">
+                            <Label text="Ph.D. Wilson · Custodio" styleClass="demo-cred-title"/>
+                            <Label text="wilson  |  Lab123!" styleClass="demo-cred-meta"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+
+                <Button styleClass="demo-cred-btn" maxWidth="Infinity" onAction="#handleDemoVictor"
+                        GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <graphic>
+                        <VBox spacing="1">
+                            <Label text="Lic. Víctor · Custodio" styleClass="demo-cred-title"/>
+                            <Label text="victor  |  Lab123!" styleClass="demo-cred-meta"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+
+                <Button styleClass="demo-cred-btn" maxWidth="Infinity" onAction="#handleDemoAuditor"
+                        GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <graphic>
+                        <VBox spacing="1">
+                            <Label text="Auditoría · Solo lectura" styleClass="demo-cred-title"/>
+                            <Label text="auditoria  |  Audit123!" styleClass="demo-cred-meta"/>
+                        </VBox>
+                    </graphic>
+                </Button>
+            </GridPane>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+        <Separator/>
+
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label fx:id="lblEstadoBD" text="Verificando conexión MySQL..." styleClass="page-subtitle"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Configurar BD" styleClass="btn-ghost" onAction="#handleConfigurarBD"/>
+        </HBox>
+    </VBox>
+</HBox>

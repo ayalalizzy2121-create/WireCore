@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<TabPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="hn.unah.choluteca.lab.controller.ReportesController"
+         tabClosingPolicy="UNAVAILABLE">
+
+    <Tab text="Disponibilidad por Tipo y Custodio">
+        <VBox spacing="12" style="-fx-padding: 14;">
+            <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
+                <Label text="Categoría:" styleClass="form-label"/>
+                <ComboBox fx:id="cmbDispCategoria" prefWidth="190"/>
+                <Label text="Custodio:" styleClass="form-label"/>
+                <ComboBox fx:id="cmbDispCustodio" prefWidth="210"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Reporte HTML (Imprimir)" styleClass="btn-gold" onAction="#exportarDisponibilidadHtml"/>
+                <Button text="Exportar CSV" styleClass="btn-primary" onAction="#exportarDisponibilidad"/>
+            </HBox>
+            <TableView fx:id="tblDisponibilidad" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colDispInv" text="No. Inventario" prefWidth="135"/>
+                    <TableColumn fx:id="colDispNombre" text="Recurso" prefWidth="225"/>
+                    <TableColumn fx:id="colDispCat" text="Categoría" prefWidth="145"/>
+                    <TableColumn fx:id="colDispCustodio" text="Custodio Autorizado" prefWidth="185"/>
+                    <TableColumn fx:id="colDispArea" text="Área" prefWidth="180"/>
+                    <TableColumn fx:id="colDispStock" text="Disp / Total" prefWidth="90"/>
+                    <TableColumn fx:id="colDispEstado" text="Estado Operativo" prefWidth="130"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </Tab>
+
+    <Tab text="¿Quién Tiene Cada Recurso?">
+        <VBox spacing="12" style="-fx-padding: 14;">
+            <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
+                <CheckBox fx:id="chkSoloVencidos" text="Mostrar solo préstamos vencidos"/>
+                <Label text="Custodio:" styleClass="form-label"/>
+                <ComboBox fx:id="cmbQuienCustodio" prefWidth="210"/>
+                <Button text="Actualizar" styleClass="btn-ghost" onAction="#cargarQuienTiene"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Reporte HTML (Imprimir)" styleClass="btn-gold" onAction="#exportarQuienTieneHtml"/>
+                <Button text="Exportar CSV" styleClass="btn-primary" onAction="#exportarQuienTiene"/>
+            </HBox>
+            <TableView fx:id="tblQuienTiene" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colQtCodigo" text="Préstamo" prefWidth="130"/>
+                    <TableColumn fx:id="colQtEstado" text="Estado" prefWidth="110"/>
+                    <TableColumn fx:id="colQtInv" text="No. Inventario" prefWidth="125"/>
+                    <TableColumn fx:id="colQtRecurso" text="Recurso" prefWidth="200"/>
+                    <TableColumn fx:id="colQtCant" text="Cant." prefWidth="55"/>
+                    <TableColumn fx:id="colQtSolicitante" text="Solicitante" prefWidth="195"/>
+                    <TableColumn fx:id="colQtIdSolicitante" text="No. Cuenta / Cód." prefWidth="125"/>
+                    <TableColumn fx:id="colQtDocente" text="Docente Resp." prefWidth="165"/>
+                    <TableColumn fx:id="colQtLimite" text="Hora Límite" prefWidth="130"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </Tab>
+
+    <Tab text="Auditoría / Levantamiento Físico">
+        <VBox spacing="12" style="-fx-padding: 14;">
+            <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
+                <Label text="Custodio:" styleClass="form-label"/>
+                <ComboBox fx:id="cmbAudCustodio" prefWidth="205"/>
+                <Label text="Estado:" styleClass="form-label"/>
+                <ComboBox fx:id="cmbAudEstado" prefWidth="155"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Registrar Levantamiento" styleClass="btn-gold" onAction="#handleRegistrarLevantamiento"/>
+                <Button text="Reporte HTML (Imprimir)" styleClass="btn-ghost" onAction="#exportarAuditoriaHtml"/>
+                <Button text="Exportar CSV" styleClass="btn-primary" onAction="#exportarAuditoria"/>
+            </HBox>
+            <TableView fx:id="tblAuditoria" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colAudInv" text="No. Inventario" prefWidth="135"/>
+                    <TableColumn fx:id="colAudNombre" text="Bien / Recurso" prefWidth="210"/>
+                    <TableColumn fx:id="colAudCat" text="Categoría" prefWidth="135"/>
+                    <TableColumn fx:id="colAudCustodio" text="Custodio" prefWidth="175"/>
+                    <TableColumn fx:id="colAudCant" text="Disp / Total" prefWidth="90"/>
+                    <TableColumn fx:id="colAudFisico" text="Físico" prefWidth="110"/>
+                    <TableColumn fx:id="colAudOperativo" text="Operativo" prefWidth="125"/>
+                    <TableColumn fx:id="colAudUso" text="Meses Uso / Vida" prefWidth="115"/>
+                    <TableColumn fx:id="colAudUbicacion" text="Ubicación" prefWidth="155"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </Tab>
+
+    <Tab text="Historial de Auditorías">
+        <VBox spacing="12" style="-fx-padding: 14;">
+            <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
+                <Label text="Actas de levantamiento físico registradas (administración local / comisión Tegucigalpa)" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Actualizar" styleClass="btn-ghost" onAction="#cargarHistorialAuditorias"/>
+            </HBox>
+            <TableView fx:id="tblHistAuditorias" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colHaCodigo" text="Código Acta" prefWidth="135"/>
+                    <TableColumn fx:id="colHaFecha" text="Fecha / Hora" prefWidth="130"/>
+                    <TableColumn fx:id="colHaAuditor" text="Auditor" prefWidth="180"/>
+                    <TableColumn fx:id="colHaComision" text="Comisión / Origen" prefWidth="210"/>
+                    <TableColumn fx:id="colHaCustodio" text="Alcance Custodio" prefWidth="165"/>
+                    <TableColumn fx:id="colHaTotal" text="Verificados" prefWidth="85"/>
+                    <TableColumn fx:id="colHaNovedades" text="Con Novedades" prefWidth="105"/>
+                    <TableColumn fx:id="colHaObs" text="Observaciones" prefWidth="240"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </Tab>
+</TabPane>

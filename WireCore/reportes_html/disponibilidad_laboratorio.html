@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disponibilidad de Recursos por Tipo y Custodio — Wire Core UNAH</title>
+    <style>
+        :root {
+            --unah-navy: #002855;
+            --unah-blue: #00529B;
+            --unah-gold: #FFC72C;
+            --bg: #F5F7FB;
+            --text: #0F172A;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+        }
+        .toolbar {
+            max-width: 1140px;
+            margin: 0 auto 14px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-print {
+            background: var(--unah-navy);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-print:hover { background: var(--unah-blue); }
+        .sheet {
+            max-width: 1140px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 28px rgba(0, 40, 85, 0.08);
+        }
+        .header {
+            background: linear-gradient(135deg, #001B3D, var(--unah-navy));
+            color: #FFFFFF;
+            padding: 20px 26px;
+            border-bottom: 4px solid var(--unah-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand {
+            color: var(--unah-gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .header h1 {
+            margin: 4px 0 2px 0;
+            font-size: 20px;
+        }
+        .header p {
+            margin: 0;
+            color: #CBD5E1;
+            font-size: 12.5px;
+        }
+        .summary-pill {
+            background: rgba(255, 199, 44, 0.16);
+            border: 1px solid var(--unah-gold);
+            color: var(--unah-gold);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .content {
+            padding: 22px 26px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid var(--border);
+        }
+        th {
+            background: #F1F5F9;
+            color: var(--unah-navy);
+            text-align: left;
+            padding: 9px 10px;
+            font-size: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+        tr:nth-child(even) td { background: #FAFCFF; }
+        .footer {
+            padding: 12px 26px;
+            background: #F8FAFC;
+            border-top: 1px solid var(--border);
+            font-size: 11.5px;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        @media print {
+            body { background: #FFFFFF; padding: 0; }
+            .toolbar { display: none; }
+            .sheet { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span style="color:#64748B;font-size:12px;">Reporte HTML generado por Wire Core · UNAH Choluteca</span>
+        <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="sheet">
+        <header class="header">
+            <div>
+                <div class="brand">Wire Core · UNAH Choluteca</div>
+                <h1>Disponibilidad de Recursos por Tipo y Custodio</h1>
+                <p>Consulta en tiempo real · Laboratorio UNAH Choluteca</p>
+            </div>
+            <div class="summary-pill">14 registro(s)</div>
+        </header>
+
+        <main class="content">
+            <table>
+                <thead>
+                    <tr><th>No. Inventario</th><th>Recurso</th><th>Categoría</th><th>Custodio</th><th>Área</th><th>Disponible</th><th>Total</th><th>Estado Físico</th><th>Estado Operativo</th><th>Ubicación</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>UNAH-CH-CMP-001</td><td>Computadora Portátil HP ProBook 450</td><td>Computadoras y Servidores</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>3</td><td>3</td><td>Bueno</td><td>Disponible</td><td>Gabinete Seguridad Lab 1</td></tr>
+<tr><td>UNAH-CH-SRV-001</td><td>Servidor Dell PowerEdge T340</td><td>Computadoras y Servidores</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>1</td><td>1</td><td>Óptimo</td><td>Disponible</td><td>Cuarto de Servidores</td></tr>
+<tr><td>UNAH-CH-RED-003</td><td>Cable Patch Cord UTP Cat6 (2m)</td><td>Equipo de Redes</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>27</td><td>30</td><td>Bueno</td><td>Disponible</td><td>Gaveta B-02 Lab Redes</td></tr>
+<tr><td>UNAH-CH-RED-002</td><td>Router Cisco ISR 4321</td><td>Equipo de Redes</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>2</td><td>2</td><td>Bueno</td><td>Disponible</td><td>Rack Principal Lab Redes</td></tr>
+<tr><td>UNAH-CH-RED-001</td><td>Switch Cisco Catalyst 2960-X</td><td>Equipo de Redes</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>3</td><td>4</td><td>Óptimo</td><td>Disponible</td><td>Rack Principal Lab Redes</td></tr>
+<tr><td>UNAH-CH-RED-004</td><td>Switch TP-Link 16 Puertos</td><td>Equipo de Redes</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>0</td><td>1</td><td>Dañado</td><td>En reparación</td><td>Taller de Mantenimiento</td></tr>
+<tr><td>UNAH-CH-ESP-001</td><td>Laboratorio de Redes e Informática 1</td><td>Espacios de Laboratorio</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>1</td><td>1</td><td>Óptimo</td><td>Disponible</td><td>Edificio A - Planta Alta</td></tr>
+<tr><td>UNAH-CH-KIT-001</td><td>Kit de Herramientas de Redes #1</td><td>Kits de Herramientas</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>1</td><td>1</td><td>Óptimo</td><td>Disponible</td><td>Estante A-01 Lab Redes</td></tr>
+<tr><td>UNAH-CH-KIT-002</td><td>Kit de Herramientas de Redes #2</td><td>Kits de Herramientas</td><td>Ing. Dorian</td><td>Laboratorios de Informática y Equipo de Redes</td><td>0</td><td>1</td><td>Bueno</td><td>Prestado</td><td>Estante A-01 Lab Redes</td></tr>
+<tr><td>UNAH-CH-TV-002</td><td>Smart TV LG 50&quot; con Rack Móvil</td><td>Pantallas y Audiovisual</td><td>Lic. Víctor</td><td>Televisores y Pantallas - Área de Innovación</td><td>1</td><td>1</td><td>Bueno</td><td>Disponible</td><td>Área de Innovación Estudiantil</td></tr>
+<tr><td>UNAH-CH-TV-001</td><td>Smart TV Samsung 55&quot; con Rack Móvil</td><td>Pantallas y Audiovisual</td><td>Lic. Víctor</td><td>Televisores y Pantallas - Área de Innovación</td><td>1</td><td>1</td><td>Óptimo</td><td>Disponible</td><td>Área de Innovación Estudiantil</td></tr>
+<tr><td>UNAH-CH-IOT-002</td><td>Kit IoT Arduino Mega + Actuadores #2</td><td>IoT y Sensores</td><td>Ph.D. Wilson Octavio Villanueva Castillo</td><td>IoT, Sensores y Kits de Clase</td><td>0</td><td>1</td><td>Bueno</td><td>Prestado</td><td>Gabinete IoT - Lab 2</td></tr>
+<tr><td>UNAH-CH-IOT-001</td><td>Kit IoT ESP32 y Sensores #1</td><td>IoT y Sensores</td><td>Ph.D. Wilson Octavio Villanueva Castillo</td><td>IoT, Sensores y Kits de Clase</td><td>1</td><td>1</td><td>Óptimo</td><td>Disponible</td><td>Gabinete IoT - Lab 2</td></tr>
+<tr><td>UNAH-CH-IOT-003</td><td>Sensor Ultrasónico HC-SR04 (Lote)</td><td>IoT y Sensores</td><td>Ph.D. Wilson Octavio Villanueva Castillo</td><td>IoT, Sensores y Kits de Clase</td><td>10</td><td>10</td><td>Óptimo</td><td>Disponible</td><td>Gaveta IoT-03</td></tr>
+
+                </tbody>
+            </table>
+        </main>
+
+        <footer class="footer">
+            <span>Laboratorio de Informática y Redes — UNAH Choluteca</span>
+            <span>Generado: 05/12/2026 08:33</span>
+        </footer>
+    </div>
+</body>
+</html>
