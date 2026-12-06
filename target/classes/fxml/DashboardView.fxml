@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="hn.unah.choluteca.lab.controller.DashboardController"
+            fitToWidth="true" style="-fx-background-color: transparent;">
+
+    <VBox spacing="16" style="-fx-padding: 0 6 12 0;">
+        <HBox styleClass="hero-banner-unah" alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="3">
+                <Label fx:id="lblSaludo" text="Bienvenido a WireCore" styleClass="hero-title"/>
+                <Label fx:id="lblResumenHero" text="Estado actual del laboratorio · UNAH Choluteca" styleClass="hero-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnRapidoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-hero-gold" onAction="#irNuevoPrestamo"/>
+            <Button fx:id="btnRapidoUsuario" text="+ Estudiante" styleClass="btn-hero-glass" onAction="#irNuevoUsuario"/>
+            <Button text="Actualizar" styleClass="btn-hero-glass" onAction="#handleRefrescar"/>
+        </HBox>
+
+        <GridPane hgap="14" vgap="14">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.3"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.3"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="33.3"/>
+            </columnConstraints>
+
+            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-green" spacing="12" alignment="CENTER_LEFT"
+                  GridPane.columnIndex="0" GridPane.rowIndex="0" onMouseClicked="#irInventario">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="RECURSOS DISPONIBLES" styleClass="kpi-label"/>
+                    <Label fx:id="lblDisponibles" text="0" styleClass="kpi-value-success"/>
+                    <Label text="Listos para asignar" styleClass="form-hint"/>
+                </VBox>
+                <StackPane fx:id="icoDisponibles"/>
+            </HBox>
+
+            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-navy" spacing="12" alignment="CENTER_LEFT"
+                  GridPane.columnIndex="1" GridPane.rowIndex="0" onMouseClicked="#irInventario">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="RECURSOS PRESTADOS" styleClass="kpi-label"/>
+                    <Label fx:id="lblPrestados" text="0" styleClass="kpi-value"/>
+                    <Label text="Actualmente en uso" styleClass="form-hint"/>
+                </VBox>
+                <StackPane fx:id="icoPrestados"/>
+            </HBox>
+
+            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-gold" spacing="12" alignment="CENTER_LEFT"
+                  GridPane.columnIndex="2" GridPane.rowIndex="0" onMouseClicked="#irInventario">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="EN REPARACIÓN / MANT." styleClass="kpi-label"/>
+                    <Label fx:id="lblReparacion" text="0" styleClass="kpi-value-warning"/>
+                    <Label text="En taller o revisión" styleClass="form-hint"/>
+                </VBox>
+                <StackPane fx:id="icoReparacion"/>
+            </HBox>
+
+            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-navy" spacing="12" alignment="CENTER_LEFT"
+                  GridPane.columnIndex="0" GridPane.rowIndex="1" onMouseClicked="#irPrestamos">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="PRÉSTAMOS ACTIVOS" styleClass="kpi-label"/>
+                    <Label fx:id="lblPrestamosActivos" text="0" styleClass="kpi-value"/>
+                    <Label text="Dentro del horario límite" styleClass="form-hint"/>
+                </VBox>
+                <StackPane fx:id="icoActivos"/>
+            </HBox>
+
+            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-red" spacing="12" alignment="CENTER_LEFT"
+                  GridPane.columnIndex="1" GridPane.rowIndex="1" onMouseClicked="#irVencidos">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="PRÉSTAMOS VENCIDOS" styleClass="kpi-label"/>
+                    <Label fx:id="lblPrestamosVencidos" text="0" styleClass="kpi-value-danger"/>
+                    <Label text="Requieren seguimiento" styleClass="form-hint"/>
+                </VBox>
+                <StackPane fx:id="icoVencidos"/>
+            </HBox>
+
+            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-red" spacing="12" alignment="CENTER_LEFT"
+                  GridPane.columnIndex="2" GridPane.rowIndex="1" onMouseClicked="#irIncidencias">
+                <VBox spacing="3" HBox.hgrow="ALWAYS">
+                    <Label text="INCIDENCIAS ABIERTAS" styleClass="kpi-label"/>
+                    <Label fx:id="lblIncidenciasAbiertas" text="0" styleClass="kpi-value-danger"/>
+                    <Label text="Daños o reposiciones pendientes" styleClass="form-hint"/>
+                </VBox>
+                <StackPane fx:id="icoIncidencias"/>
+            </HBox>
+        </GridPane>
+
+        <!-- Gráficos interactivos -->
+        <GridPane hgap="14">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="42"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="58"/>
+            </columnConstraints>
+
+            <VBox styleClass="card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label text="Estado del Inventario" styleClass="section-title"/>
+                <Label text="Distribución actual del inventario" styleClass="form-hint"/>
+                <PieChart fx:id="chartEstadoInventario" prefHeight="250" legendVisible="true" labelsVisible="false" animated="false"/>
+            </VBox>
+
+            <VBox styleClass="card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label text="Disponibilidad por Categoría" styleClass="section-title"/>
+                <Label text="Unidades disponibles frente a unidades en uso" styleClass="form-hint"/>
+                <BarChart fx:id="chartStockCategoria" prefHeight="250" animated="false">
+                    <xAxis>
+                        <CategoryAxis fx:id="axisCategorias" label="Categoría"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis fx:id="axisUnidades" label="Unidades" minorTickVisible="false"/>
+                    </yAxis>
+                </BarChart>
+            </VBox>
+        </GridPane>
+
+        <VBox styleClass="card" spacing="10">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Préstamos en curso" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblTotalActivos" text="0 ítems" styleClass="form-hint"/>
+            </HBox>
+
+            <TableView fx:id="tblActivos" prefHeight="250">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="130"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="120"/>
+                    <TableColumn fx:id="colInventario" text="No. Inventario" prefWidth="130"/>
+                    <TableColumn fx:id="colRecurso" text="Recurso" prefWidth="245"/>
+                    <TableColumn fx:id="colCant" text="Cant." prefWidth="60"/>
+                    <TableColumn fx:id="colSolicitante" text="Estudiante (No. Cuenta)" prefWidth="265"/>
+                    <TableColumn fx:id="colLimite" text="Hora Límite" prefWidth="150"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </VBox>
+</ScrollPane>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootStack" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="hn.unah.choluteca.lab.controller.MainLayoutController">
+    <BorderPane>
+        <left>
+            <VBox styleClass="sidebar" spacing="12" prefWidth="258">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane fx:id="sidebarLogoHolder" minWidth="36" minHeight="36" prefWidth="36" prefHeight="36"/>
+                    <VBox spacing="1">
+                        <Label text="UNAH · CHOLUTECA" styleClass="sidebar-subbrand"/>
+                        <Label text="WireCore" styleClass="sidebar-brand"/>
+                    </VBox>
+                </HBox>
+
+                <VBox styleClass="sidebar-user-box" spacing="3">
+                    <Label fx:id="lblCustodioNombre" text="Usuario" styleClass="sidebar-user-name" wrapText="true"/>
+                    <Label fx:id="lblCustodioRol" text="Rol" styleClass="sidebar-user-role" wrapText="true"/>
+                    <Label fx:id="lblCustodioArea" text="Área" styleClass="sidebar-user-role" wrapText="true"/>
+                </VBox>
+
+                <Separator opacity="0.18"/>
+
+                <VBox spacing="6" VBox.vgrow="ALWAYS">
+                    <Button fx:id="btnNavDashboard" text="Panel Principal" maxWidth="Infinity"
+                            styleClass="nav-button-active" onAction="#showDashboard"/>
+                    <Button fx:id="btnNavPrestamos" text="Préstamos y Devoluciones" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showPrestamos"/>
+                    <Button fx:id="btnNavInventario" text="Inventario y Kits" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showInventario"/>
+                    <Button fx:id="btnNavUsuarios" text="Estudiantes" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showUsuarios"/>
+                    <Button fx:id="btnNavIncidencias" text="Incidencias y Daños" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showIncidencias"/>
+                    <Button fx:id="btnNavReportes" text="Reportes y Auditorías" maxWidth="Infinity"
+                            styleClass="nav-button" onAction="#showReportes"/>
+                </VBox>
+
+                <Separator opacity="0.18"/>
+
+                <Button fx:id="btnConfigCorreo" text="Preferencias" maxWidth="Infinity"
+                        styleClass="nav-button-subtle" onAction="#handleConfigurarCorreo"/>
+                <Button text="Cerrar Sesión" maxWidth="Infinity" styleClass="nav-button-logout" onAction="#handleLogout"/>
+            </VBox>
+        </left>
+
+        <center>
+            <BorderPane>
+                <top>
+                    <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="2">
+                            <Label fx:id="lblTituloVista" text="Panel Principal" styleClass="page-title"/>
+                            <Label fx:id="lblSubtituloVista" text="Resumen general del laboratorio" styleClass="page-subtitle"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblEstadoCorreo" text="" styleClass="badge badge-neutral" visible="false" managed="false"/>
+                        <Label fx:id="lblScopeCustodio" text="" styleClass="topbar-date-pill"/>
+                    </HBox>
+                </top>
+                <center>
+                    <StackPane fx:id="contentArea">
+                        <padding>
+                            <Insets top="18" right="22" bottom="18" left="22"/>
+                        </padding>
+                    </StackPane>
+                </center>
+            </BorderPane>
+        </center>
+    </BorderPane>
+</StackPane>

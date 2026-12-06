@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprobante de Préstamo {{CODIGO_PRESTAMO}} — WireCore UNAH</title>
+    <style>
+        :root {
+            --unah-navy: #002855;
+            --unah-blue: #00529B;
+            --unah-gold: #FFC72C;
+            --bg: #F5F7FB;
+            --text: #0F172A;
+            --muted: #64748B;
+            --border: #E2E8F0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+        .toolbar {
+            max-width: 920px;
+            margin: 0 auto 16px auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .btn-print {
+            background: var(--unah-navy);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-print:hover { background: var(--unah-blue); }
+        .sheet {
+            max-width: 920px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 28px rgba(0, 40, 85, 0.08);
+        }
+        .header {
+            background: linear-gradient(135deg, #001B3D, var(--unah-navy));
+            color: #FFFFFF;
+            padding: 22px 28px;
+            border-bottom: 4px solid var(--unah-gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .brand-pill {
+            display: inline-block;
+            color: var(--unah-gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .header h1 {
+            margin: 4px 0 2px 0;
+            font-size: 21px;
+        }
+        .header p {
+            margin: 0;
+            color: #CBD5E1;
+            font-size: 12.5px;
+        }
+        .code-box {
+            text-align: right;
+        }
+        .code-box .code {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--unah-gold);
+        }
+        .status-badge {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .content {
+            padding: 24px 28px;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .meta-card {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px 14px;
+        }
+        .meta-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--unah-navy);
+            letter-spacing: 0.04em;
+        }
+        .meta-row {
+            margin: 3px 0;
+            font-size: 13px;
+        }
+        .meta-row strong { color: #334155; }
+        .section-title {
+            margin: 0 0 10px 0;
+            font-size: 14.5px;
+            color: var(--unah-navy);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+        }
+        th {
+            background: #F1F5F9;
+            color: var(--unah-navy);
+            text-align: left;
+            padding: 10px 10px;
+            font-size: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12.5px;
+            vertical-align: top;
+        }
+        tr:nth-child(even) td { background: #FAFCFF; }
+        .notice-gold {
+            background: #FFFBEB;
+            border: 1px solid var(--unah-gold);
+            border-left: 4px solid var(--unah-gold);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 22px;
+            font-size: 12.5px;
+            color: #78350F;
+        }
+        .signatures {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 28px;
+            margin-top: 28px;
+            padding-top: 12px;
+        }
+        .sig-box {
+            text-align: center;
+            padding-top: 28px;
+            border-top: 1px solid #94A3B8;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .sig-box strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+        .footer {
+            padding: 12px 28px;
+            background: #F8FAFC;
+            border-top: 1px solid var(--border);
+            font-size: 11.5px;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        @media print {
+            body { background: #FFFFFF; padding: 0; }
+            .toolbar { display: none; }
+            .sheet { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button class="btn-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+
+    <div class="sheet">
+        <header class="header">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" style="flex-shrink:0;">
+                    <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="#001B3D" stroke="#FFC72C" stroke-width="2.6"/>
+                    <polyline points="13,17 19,32 24,21 29,32 35,17" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="17" r="2.3" fill="#FFC72C"/>
+                    <circle cx="24" cy="21" r="3.1" fill="#FFC72C"/>
+                    <circle cx="35" cy="17" r="2.3" fill="#FFC72C"/>
+                </svg>
+                <div>
+                    <span class="brand-pill">WireCore · UNAH Choluteca</span>
+                    <h1>Comprobante Oficial de Préstamo</h1>
+                    <p>Laboratorio de Informática y Redes — Control de Recursos e Inventario</p>
+                </div>
+            </div>
+            <div class="code-box">
+                <div class="code">{{CODIGO_PRESTAMO}}</div>
+                <span class="status-badge">{{ESTADO_PRESTAMO}}</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="meta-grid">
+                <section class="meta-card">
+                    <h3>Datos del Estudiante</h3>
+                    <div class="meta-row"><strong>Nombre:</strong> {{SOLICITANTE_NOMBRE}}</div>
+                    <div class="meta-row"><strong>No. Cuenta UNAH:</strong> {{SOLICITANTE_ID}}</div>
+                    <div class="meta-row"><strong>Carrera:</strong> {{SOLICITANTE_CARRERA}}</div>
+                </section>
+                <section class="meta-card">
+                    <h3>Horario y Autorización</h3>
+                    <div class="meta-row"><strong>Encargado Autoriza:</strong> {{CUSTODIO_AUTORIZA}}</div>
+                    <div class="meta-row"><strong>Fecha / Hora Salida:</strong> {{FECHA_SALIDA}}</div>
+                    <div class="meta-row"><strong>Fecha / Hora Límite:</strong> {{FECHA_LIMITE}}</div>
+                    <div class="meta-row"><strong>Propósito:</strong> {{PROPOSITO}}</div>
+                </section>
+            </div>
+
+            {{BLOQUE_EXCEPCION}}
+
+            <h2 class="section-title">Detalle de Recursos Prestados y Verificación Física Previa</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No. Inventario</th>
+                        <th>Recurso / Kit</th>
+                        <th>Cant.</th>
+                        <th>Estado Entrega</th>
+                        <th>Observaciones Previas</th>
+                        <th>Estado Dev.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{FILAS_DETALLE}}
+                </tbody>
+            </table>
+
+            <div class="notice-gold">
+                <strong>Compromiso del estudiante:</strong> El estudiante solicitante verifica que recibió los recursos en las condiciones y cantidades indicadas. Ante retraso, daño o extravío deberá responder por reposición o pago según el reglamento operativo del laboratorio.
+            </div>
+
+            <div class="signatures">
+                <div class="sig-box">
+                    <strong>{{SOLICITANTE_NOMBRE}}</strong>
+                    Estudiante Solicitante
+                </div>
+                <div class="sig-box">
+                    <strong>{{CUSTODIO_AUTORIZA}}</strong>
+                    Encargado del Laboratorio
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>Generado por WireCore · UNAH Choluteca</span>
+            <span>Emisión: {{FECHA_GENERACION}}</span>
+        </footer>
+    </div>
+</body>
+</html>
