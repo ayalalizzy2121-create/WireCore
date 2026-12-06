@@ -84,6 +84,7 @@ BEGIN
     DECLARE v_existe INT DEFAULT 0;
     DECLARE v_usuario_existe INT DEFAULT 0;
     DECLARE v_prestamos_pend INT DEFAULT 0;
+    DECLARE v_incidencias_pend INT DEFAULT 0;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -93,7 +94,7 @@ BEGIN
 
     START TRANSACTION;
 
-    IF p_tipo_usuario <> 'ESTUDIANTE' THEN
+    IF p_tipo_usuario IS NULL OR p_tipo_usuario <> 'ESTUDIANTE' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Solo se permiten estudiantes activos de la UNAH.';
     END IF;
 
@@ -114,6 +115,17 @@ BEGIN
         IF v_prestamos_pend > 0 THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No se puede desactivar al estudiante mientras tenga préstamos activos o vencidos.';
         END IF;
+
+        SELECT COUNT(*) INTO v_incidencias_pend
+        FROM incidencias i
+        INNER JOIN tipos_incidencia ti ON ti.id_tipo_incidencia = i.id_tipo_incidencia
+        WHERE i.id_responsable_usuario = p_id_usuario
+          AND i.estado_incidencia <> 'RESUELTA'
+          AND ti.bloquea_prestamos = 1;
+
+        IF v_incidencias_pend > 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'No se puede desactivar al estudiante mientras tenga incidencias bloqueantes abiertas.';
+        END IF;
     END IF;
 
     IF p_identificador IS NULL OR TRIM(p_identificador) NOT REGEXP '^(19|20)[0-9]{9}$' THEN
@@ -128,7 +140,7 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El teléfono de Honduras debe tener 8 dígitos e iniciar con 2, 3, 7, 8 o 9 (ej. 9845-1122).';
     END IF;
 
-    IF NULLIF(TRIM(p_correo), '') IS NOT NULL AND TRIM(p_correo) NOT REGEXP '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]{2,}$' THEN
+    IF NULLIF(TRIM(p_correo), '') IS NOT NULL AND TRIM(p_correo) NOT REGEXP '^[^[:space:]@,;:]+@[^[:space:]@,;:]+\\.[^[:space:]@,;:]{2,}$' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ingrese un correo electrónico institucional válido.';
     END IF;
 
@@ -185,6 +197,7 @@ CREATE PROCEDURE sp_kit_componentes_agregar(
 BEGIN
     DECLARE v_rol_ejecuta VARCHAR(30);
     DECLARE v_custodio_recurso INT;
+    DECLARE v_rec_activo TINYINT DEFAULT 0;
     DECLARE v_id_accesorio INT DEFAULT NULL;
     DECLARE v_comp_existente INT DEFAULT NULL;
 
@@ -196,15 +209,19 @@ BEGIN
 
     START TRANSACTION;
 
+    IF IFNULL(TRIM(p_nombre_componente), '') = '' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El nombre del componente del kit es obligatorio.';
+    END IF;
+
     SELECT rs.codigo_rol INTO v_rol_ejecuta
     FROM custodios c
     INNER JOIN roles_sistema rs ON rs.id_rol = c.id_rol
     WHERE c.id_custodio = p_id_custodio_ejecuta AND c.activo = 1;
 
-    SELECT id_custodio INTO v_custodio_recurso FROM recursos WHERE id_recurso = p_id_recurso;
+    SELECT id_custodio, activo INTO v_custodio_recurso, v_rec_activo FROM recursos WHERE id_recurso = p_id_recurso;
 
-    IF v_custodio_recurso IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Recurso/Kit no encontrado.';
+    IF v_custodio_recurso IS NULL OR v_rec_activo = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Recurso/Kit no encontrado o dado de baja.';
     END IF;
 
     IF v_rol_ejecuta IS NULL OR v_rol_ejecuta = 'AUDITOR' OR (v_rol_ejecuta = 'CUSTODIO' AND v_custodio_recurso <> p_id_custodio_ejecuta) THEN
@@ -222,6 +239,8 @@ BEGIN
         INSERT INTO catalogo_accesorios (nombre, tipo_accesorio, es_consumible, activo)
         VALUES (TRIM(p_nombre_componente), 'Herramienta / Accesorio de Kit', 0, 1);
         SET v_id_accesorio = LAST_INSERT_ID();
+    ELSE
+        UPDATE catalogo_accesorios SET activo = 1 WHERE id_accesorio = v_id_accesorio AND activo = 0;
     END IF;
 
     SELECT id_componente INTO v_comp_existente
@@ -232,8 +251,8 @@ BEGIN
     IF v_comp_existente IS NOT NULL THEN
         UPDATE kit_componentes
         SET
+            observaciones = IF(activo = 0, NULLIF(TRIM(p_observaciones), ''), IFNULL(NULLIF(TRIM(p_observaciones), ''), observaciones)),
             cantidad_incluida = IF(activo = 0, GREATEST(1, IFNULL(p_cantidad_incluida, 1)), cantidad_incluida + GREATEST(1, IFNULL(p_cantidad_incluida, 1))),
-            observaciones = IFNULL(NULLIF(TRIM(p_observaciones), ''), observaciones),
             activo = 1
         WHERE id_componente = v_comp_existente;
         SET p_id_componente = v_comp_existente;
@@ -359,8 +378,10 @@ BEGIN
     INNER JOIN detalle_prestamo dp ON dp.id_recurso = r.id_recurso
     INNER JOIN estados_operativos eo ON eo.id_estado_operativo = r.id_estado_operativo
     SET
-        r.cantidad_disponible = LEAST(r.cantidad_total, r.cantidad_disponible + dp.cantidad_prestada),
-        r.id_estado_operativo = IF(eo.codigo = 'PRESTADO', v_id_op_disp, r.id_estado_operativo)
+        r.cantidad_disponible = IF(r.activo = 1 AND eo.codigo IN ('DISPONIBLE', 'PRESTADO'),
+                                   LEAST(r.cantidad_total, r.cantidad_disponible + dp.cantidad_prestada),
+                                   r.cantidad_disponible),
+        r.id_estado_operativo = IF(r.activo = 1 AND eo.codigo = 'PRESTADO', v_id_op_disp, r.id_estado_operativo)
     WHERE dp.id_prestamo = p_id_prestamo
       AND dp.devuelto = 0;
 

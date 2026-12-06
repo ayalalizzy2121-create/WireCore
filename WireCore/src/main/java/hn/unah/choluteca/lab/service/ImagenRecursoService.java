@@ -1,6 +1,7 @@
 package hn.unah.choluteca.lab.service;
 
 import hn.unah.choluteca.lab.model.Recurso;
+import hn.unah.choluteca.lab.util.AlertUtil;
 import hn.unah.choluteca.lab.util.UiUtil;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -24,12 +25,14 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 /**
@@ -42,16 +45,17 @@ public final class ImagenRecursoService {
     private static final Path EVIDENCIAS_DIR = IMAGES_DIR.resolve("evidencias");
     private static final String EVIDENCIA_TAG_START = "[EVIDENCIA:";
     private static final int MAX_DESC_LENGTH = 500;
-    private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "webp");
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg", "gif", "bmp");
     private static final long MAX_BYTES = 10L * 1024L * 1024L;
     private static final DateTimeFormatter FILE_TS = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
+    private static final AtomicInteger SEQ = new AtomicInteger(0);
 
     public File seleccionarImagenArchivo(Window owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Seleccionar fotografía");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-                "Imágenes (*.png, *.jpg, *.jpeg, *.gif, *.webp)",
-                "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"
+                "Imágenes (*.png, *.jpg, *.jpeg, *.gif, *.bmp)",
+                "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"
         ));
         return chooser.showOpenDialog(owner);
     }
@@ -61,7 +65,8 @@ public final class ImagenRecursoService {
         Files.createDirectories(IMAGES_DIR);
         String cleanCode = (numeroInventario == null || numeroInventario.isBlank() ? "recurso" : numeroInventario)
                 .replaceAll("[^a-zA-Z0-9_-]", "_");
-        String targetName = cleanCode + "_" + LocalDateTime.now().format(FILE_TS) + "." + ext;
+        String targetName = cleanCode + "_" + LocalDateTime.now().format(FILE_TS)
+                + "_" + (SEQ.incrementAndGet() % 1000) + "." + ext;
         Path target = IMAGES_DIR.resolve(targetName);
         Files.copy(source.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
         return IMAGES_DIR.getFileName().toString() + "/" + targetName;
@@ -72,10 +77,27 @@ public final class ImagenRecursoService {
         Files.createDirectories(EVIDENCIAS_DIR);
         String cleanCode = (codigoReferencia == null || codigoReferencia.isBlank() ? "evidencia" : codigoReferencia)
                 .replaceAll("[^a-zA-Z0-9_-]", "_");
-        String targetName = "EV_" + cleanCode + "_" + LocalDateTime.now().format(FILE_TS) + "." + ext;
+        String targetName = "EV_" + cleanCode + "_" + LocalDateTime.now().format(FILE_TS)
+                + "_" + (SEQ.incrementAndGet() % 1000) + "." + ext;
         Path target = EVIDENCIAS_DIR.resolve(targetName);
         Files.copy(source.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
         return IMAGES_DIR.getFileName().toString() + "/" + EVIDENCIAS_DIR.getFileName().toString() + "/" + targetName;
+    }
+
+    public void eliminarArchivoSilencioso(String rutaRelativa) {
+        if (rutaRelativa == null || rutaRelativa.isBlank()) {
+            return;
+        }
+        try {
+            Path root = IMAGES_DIR.toAbsolutePath().normalize();
+            Path candidate = root.getParent() != null
+                    ? root.getParent().resolve(rutaRelativa.trim()).normalize()
+                    : Path.of(rutaRelativa.trim()).toAbsolutePath().normalize();
+            if (candidate.startsWith(root) && Files.isRegularFile(candidate)) {
+                Files.deleteIfExists(candidate);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public record EvidencePicker(VBox container, Supplier<File> selectedFileSupplier) {
@@ -94,15 +116,15 @@ public final class ImagenRecursoService {
         Label lblTitulo = new Label("Evidencia fotográfica del estado devuelto / daño (opcional)");
         lblTitulo.getStyleClass().add("form-label");
 
-        Label lblNombre = new Label("Ninguna fotografía adjunta. Se guarda aparte sin reemplazar la foto oficial del catálogo.");
+        Label lblNombre = new Label("Ninguna fotografía adjunta (máx. 10 MB · PNG, JPG, GIF o BMP).");
         lblNombre.getStyleClass().add("form-hint");
         lblNombre.setWrapText(true);
 
         Button btnAdjuntar = new Button("Adjuntar foto");
-        btnAdjuntar.getStyleClass().add("btn-ghost");
+        UiUtil.styleInlineButton(btnAdjuntar, "btn-secondary");
 
         Button btnQuitar = new Button("Quitar");
-        btnQuitar.getStyleClass().add("btn-secondary");
+        UiUtil.styleInlineButton(btnQuitar, "btn-ghost");
         btnQuitar.setDisable(true);
 
         btnAdjuntar.setOnAction(e -> {
@@ -110,22 +132,33 @@ public final class ImagenRecursoService {
                     ? ownerDialog.getDialogPane().getScene().getWindow()
                     : null;
             File archivo = seleccionarImagenArchivo(owner);
-            if (archivo != null) {
+            if (archivo == null) {
+                return;
+            }
+            try {
+                validarArchivoImagen(archivo);
+                Optional<Image> imgOpt = cargarImagenArchivo(archivo, 96, 68);
+                if (imgOpt.isEmpty()) {
+                    AlertUtil.warning("Imagen no legible",
+                            "No se pudo decodificar la imagen seleccionada. Pruebe con PNG, JPG o BMP válido.");
+                    return;
+                }
                 selected[0] = archivo;
-                Image img = cargarImagenArchivo(archivo, 96, 68).orElse(null);
-                renderPreviewEnMarco(boxPreview, img, 96, 68, "Vista", false);
+                renderPreviewEnMarco(boxPreview, imgOpt.get(), 96, 68, "Vista", false);
                 lblNombre.setText("Adjunta: " + archivo.getName());
                 btnQuitar.setDisable(false);
                 if (ownerDialog != null) {
                     UiUtil.resizeDialogToScene(ownerDialog);
                 }
+            } catch (IOException ex) {
+                AlertUtil.warning("Archivo no válido", ex.getMessage());
             }
         });
 
         btnQuitar.setOnAction(e -> {
             selected[0] = null;
             renderPreviewEnMarco(boxPreview, null, 96, 68, "Sin foto", false);
-            lblNombre.setText("Ninguna fotografía adjunta. Se guarda aparte sin reemplazar la foto oficial del catálogo.");
+            lblNombre.setText("Ninguna fotografía adjunta (máx. 10 MB · PNG, JPG, GIF o BMP).");
             btnQuitar.setDisable(true);
         });
 
@@ -165,7 +198,7 @@ public final class ImagenRecursoService {
         if (descripcion == null || descripcion.isBlank()) {
             return Optional.empty();
         }
-        int start = descripcion.indexOf(EVIDENCIA_TAG_START);
+        int start = descripcion.lastIndexOf(EVIDENCIA_TAG_START);
         if (start < 0) {
             return Optional.empty();
         }
@@ -181,7 +214,7 @@ public final class ImagenRecursoService {
         if (descripcion == null) {
             return "";
         }
-        int start = descripcion.indexOf(EVIDENCIA_TAG_START);
+        int start = descripcion.lastIndexOf(EVIDENCIA_TAG_START);
         if (start < 0) {
             return descripcion.trim();
         }
@@ -243,7 +276,7 @@ public final class ImagenRecursoService {
         dialog.showAndWait();
     }
 
-    private String validarArchivoImagen(File source) throws IOException {
+    public String validarArchivoImagen(File source) throws IOException {
         if (source == null || !source.isFile()) {
             throw new IOException("El archivo de imagen seleccionado no existe.");
         }
@@ -252,7 +285,7 @@ public final class ImagenRecursoService {
         }
         String ext = extractExtension(source.getName());
         if (!ALLOWED_EXTENSIONS.contains(ext)) {
-            throw new IOException("Formato de imagen no soportado. Use PNG, JPG, JPEG, GIF o WEBP.");
+            throw new IOException("Formato de imagen no soportado. Use PNG, JPG, JPEG, GIF o BMP.");
         }
         return ext;
     }
@@ -261,8 +294,17 @@ public final class ImagenRecursoService {
         if (ruta == null || ruta.isBlank()) {
             return Optional.empty();
         }
-        Path path = Path.of(ruta.trim());
-        return cargarDesdePath(path, maxW, maxH);
+        try {
+            Path path = Path.of(ruta.trim()).normalize();
+            Path root = IMAGES_DIR.toAbsolutePath().normalize();
+            Path abs = path.toAbsolutePath().normalize();
+            if (!abs.startsWith(root)) {
+                return Optional.empty();
+            }
+            return cargarDesdePath(abs, maxW, maxH);
+        } catch (InvalidPathException ex) {
+            return Optional.empty();
+        }
     }
 
     public Optional<Image> cargarImagenArchivo(File file, double maxW, double maxH) {

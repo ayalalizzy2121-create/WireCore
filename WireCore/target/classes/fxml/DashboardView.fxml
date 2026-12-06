@@ -30,7 +30,7 @@
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button fx:id="btnRapidoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-hero-gold" minWidth="-Infinity" onAction="#irNuevoPrestamo"/>
                 <Button fx:id="btnRapidoUsuario" text="+ Estudiante" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#irNuevoUsuario"/>
-                <Button text="Actualizar" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#handleRefrescar"/>
+                <Button fx:id="btnRefrescar" text="Actualizar" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#handleRefrescar"/>
             </HBox>
         </StackPane>
 
@@ -41,7 +41,7 @@
                 <ColumnConstraints hgrow="ALWAYS" percentWidth="33.3"/>
             </columnConstraints>
 
-            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-green" spacing="12" alignment="CENTER_LEFT"
+            <HBox styleClass="kpi-card, kpi-card-clickable, kpi-accent-green" spacing="12" alignment="CENTER_LEFT"
                   GridPane.columnIndex="0" GridPane.rowIndex="0" onMouseClicked="#irInventario">
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="RECURSOS DISPONIBLES" styleClass="kpi-label"/>
@@ -51,7 +51,7 @@
                 <StackPane fx:id="icoDisponibles"/>
             </HBox>
 
-            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-navy" spacing="12" alignment="CENTER_LEFT"
+            <HBox styleClass="kpi-card, kpi-card-clickable, kpi-accent-navy" spacing="12" alignment="CENTER_LEFT"
                   GridPane.columnIndex="1" GridPane.rowIndex="0" onMouseClicked="#irInventario">
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="RECURSOS PRESTADOS" styleClass="kpi-label"/>
@@ -61,7 +61,7 @@
                 <StackPane fx:id="icoPrestados"/>
             </HBox>
 
-            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-gold" spacing="12" alignment="CENTER_LEFT"
+            <HBox styleClass="kpi-card, kpi-card-clickable, kpi-accent-gold" spacing="12" alignment="CENTER_LEFT"
                   GridPane.columnIndex="2" GridPane.rowIndex="0" onMouseClicked="#irInventario">
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="EN REPARACIÓN / MANT." styleClass="kpi-label"/>
@@ -71,7 +71,7 @@
                 <StackPane fx:id="icoReparacion"/>
             </HBox>
 
-            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-navy" spacing="12" alignment="CENTER_LEFT"
+            <HBox styleClass="kpi-card, kpi-card-clickable, kpi-accent-navy" spacing="12" alignment="CENTER_LEFT"
                   GridPane.columnIndex="0" GridPane.rowIndex="1" onMouseClicked="#irPrestamos">
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="PRÉSTAMOS ACTIVOS" styleClass="kpi-label"/>
@@ -81,7 +81,7 @@
                 <StackPane fx:id="icoActivos"/>
             </HBox>
 
-            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-red" spacing="12" alignment="CENTER_LEFT"
+            <HBox styleClass="kpi-card, kpi-card-clickable, kpi-accent-red" spacing="12" alignment="CENTER_LEFT"
                   GridPane.columnIndex="1" GridPane.rowIndex="1" onMouseClicked="#irVencidos">
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="PRÉSTAMOS VENCIDOS" styleClass="kpi-label"/>
@@ -91,7 +91,7 @@
                 <StackPane fx:id="icoVencidos"/>
             </HBox>
 
-            <HBox styleClass="kpi-card kpi-card-clickable kpi-accent-red" spacing="12" alignment="CENTER_LEFT"
+            <HBox styleClass="kpi-card, kpi-card-clickable, kpi-accent-red" spacing="12" alignment="CENTER_LEFT"
                   GridPane.columnIndex="2" GridPane.rowIndex="1" onMouseClicked="#irIncidencias">
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="INCIDENCIAS ABIERTAS" styleClass="kpi-label"/>

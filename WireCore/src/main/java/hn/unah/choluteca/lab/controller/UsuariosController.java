@@ -54,6 +54,7 @@ public class UsuariosController {
     @FXML private ToggleButton tglBloqueados;
     @FXML private ToggleButton tglInactivos;
     @FXML private Button btnLimpiar;
+    @FXML private Button btnRefrescar;
     @FXML private Button btnNuevoUsuario;
     @FXML private Button btnEditarUsuario;
     @FXML private Button btnToggleActivo;
@@ -75,13 +76,15 @@ public class UsuariosController {
     private final CatalogoDAO catalogoDAO = new CatalogoDAO();
     private final List<UsuarioSolicitante> todosEstudiantes = new ArrayList<>();
     private final ToggleGroup tgFiltroEstado = new ToggleGroup();
+    private boolean suprimiendoFiltros = false;
 
     @FXML
     public void initialize() {
         boolean puedeEscribir = SessionManager.canOperateLoansAndInventory();
         btnNuevoUsuario.setDisable(!puedeEscribir);
-        btnEditarUsuario.setDisable(!puedeEscribir);
+        btnEditarUsuario.setDisable(true);
         btnToggleActivo.setDisable(true);
+        configurarIconosAcciones();
 
         configurarBuscadorYFiltros();
         configurarTabla();
@@ -108,12 +111,27 @@ public class UsuariosController {
         tglInactivos.setToggleGroup(tgFiltroEstado);
         tglTodos.setSelected(true);
 
+        tglTodos.setGraphic(UiUtil.createButtonIcon(
+                "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
+                0.56, "chip-icon"));
+        tglHabilitados.setGraphic(UiUtil.createButtonIcon(
+                "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+                0.56, "chip-icon"));
+        tglBloqueados.setGraphic(UiUtil.createButtonIcon(
+                "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+                0.56, "chip-icon"));
+        tglInactivos.setGraphic(UiUtil.createButtonIcon(
+                "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z",
+                0.56, "chip-icon"));
+
         tgFiltroEstado.selectedToggleProperty().addListener((o, ov, nv) -> {
             if (nv == null && ov != null) {
                 ov.setSelected(true);
                 return;
             }
-            aplicarFiltros();
+            if (!suprimiendoFiltros) {
+                aplicarFiltros();
+            }
         });
 
         cmbCarreraFiltro.setCellFactory(lv -> new ListCell<>() {
@@ -136,36 +154,74 @@ public class UsuariosController {
             items.addAll(catalogoDAO.listarCarreras());
             cmbCarreraFiltro.setItems(FXCollections.observableArrayList(items));
             cmbCarreraFiltro.setValue(null);
-        } catch (SQLException ignored) {
+        } catch (SQLException ex) {
             cmbCarreraFiltro.setItems(FXCollections.observableArrayList((Carrera) null));
+            cmbCarreraFiltro.setValue(null);
+            UiUtil.showToast("No se pudieron cargar las carreras: " + ex.getMessage(), UiUtil.ToastType.WARNING);
         }
-        cmbCarreraFiltro.valueProperty().addListener((o, ov, nv) -> aplicarFiltros());
+        cmbCarreraFiltro.valueProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) {
+                aplicarFiltros();
+            }
+        });
 
-        txtBuscar.textProperty().addListener((o, ov, nv) -> aplicarFiltros());
+        txtBuscar.textProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) {
+                aplicarFiltros();
+            }
+        });
         txtBuscar.addEventFilter(KeyEvent.KEY_PRESSED, ev -> {
-            if (ev.getCode() == KeyCode.ESCAPE && !txtBuscar.getText().isEmpty()) {
+            if (ev.getCode() == KeyCode.ESCAPE && txtBuscar.getText() != null && !txtBuscar.getText().isEmpty()) {
                 ev.consume();
                 handleLimpiarBusqueda();
             }
         });
     }
 
+    private void configurarIconosAcciones() {
+        btnLimpiar.setGraphic(UiUtil.createButtonIcon(
+                "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z",
+                0.56, "btn-icon"));
+        btnLimpiar.setGraphicTextGap(6);
+
+        btnRefrescar.setGraphic(UiUtil.createButtonIcon(
+                "M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+                0.56, "btn-icon"));
+        btnRefrescar.setGraphicTextGap(6);
+
+        btnNuevoUsuario.setGraphic(UiUtil.createButtonIcon(
+                "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+                0.56, "btn-icon"));
+        btnNuevoUsuario.setGraphicTextGap(7);
+
+        btnEditarUsuario.setGraphic(UiUtil.createButtonIcon(
+                "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+                0.56, "btn-icon"));
+        btnEditarUsuario.setGraphicTextGap(6);
+
+        btnToggleActivo.setGraphicTextGap(6);
+    }
+
     private void actualizarBotonEstado(UsuarioSolicitante sel, boolean puedeEscribir) {
+        btnEditarUsuario.setDisable(sel == null || !puedeEscribir);
+        String iconBlock = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z";
+        String iconCheck = "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z";
         if (sel == null || !puedeEscribir) {
             btnToggleActivo.setDisable(true);
             btnToggleActivo.setText("Desactivar");
-            btnToggleActivo.getStyleClass().removeAll("btn-danger", "btn-secondary");
-            btnToggleActivo.getStyleClass().add("btn-danger");
+            btnToggleActivo.setGraphic(UiUtil.createButtonIcon(iconBlock, 0.56, "btn-icon"));
+            UiUtil.styleInlineButton(btnToggleActivo, "btn-danger");
             return;
         }
         btnToggleActivo.setDisable(false);
-        btnToggleActivo.getStyleClass().removeAll("btn-danger", "btn-secondary");
         if (sel.isActivo()) {
             btnToggleActivo.setText("Desactivar");
-            btnToggleActivo.getStyleClass().add("btn-danger");
+            btnToggleActivo.setGraphic(UiUtil.createButtonIcon(iconBlock, 0.56, "btn-icon"));
+            UiUtil.styleInlineButton(btnToggleActivo, "btn-danger");
         } else {
             btnToggleActivo.setText("Reactivar");
-            btnToggleActivo.getStyleClass().add("btn-secondary");
+            btnToggleActivo.setGraphic(UiUtil.createButtonIcon(iconCheck, 0.56, "btn-icon"));
+            UiUtil.styleInlineButton(btnToggleActivo, "btn-secondary");
         }
     }
 
@@ -175,8 +231,10 @@ public class UsuariosController {
         colIdentificador.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getIdentificadorInstitucional()));
         colNombre.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNombreCompleto()));
         colCarrera.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getCarreraNombre()));
-        colCorreo.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getCorreo() == null ? "—" : d.getValue().getCorreo()));
-        colTelefono.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getTelefono() == null ? "—" : d.getValue().getTelefono()));
+        colCorreo.setCellValueFactory(d -> new SimpleStringProperty(
+                ValidationUtil.isBlank(d.getValue().getCorreo()) ? "—" : d.getValue().getCorreo()));
+        colTelefono.setCellValueFactory(d -> new SimpleStringProperty(
+                ValidationUtil.isBlank(d.getValue().getTelefono()) ? "—" : d.getValue().getTelefono()));
         colActivos.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getPrestamosActivos()));
         colVencidos.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getPrestamosVencidos()));
         colIncidencias.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue().getIncidenciasPendientes()));
@@ -214,10 +272,21 @@ public class UsuariosController {
 
     @FXML
     private void handleLimpiar() {
-        txtBuscar.clear();
-        cmbCarreraFiltro.setValue(null);
-        tglTodos.setSelected(true);
+        suprimiendoFiltros = true;
+        try {
+            txtBuscar.clear();
+            cmbCarreraFiltro.setValue(null);
+            tglTodos.setSelected(true);
+        } finally {
+            suprimiendoFiltros = false;
+        }
         aplicarFiltros();
+    }
+
+    @FXML
+    private void handleRefrescar() {
+        handleBuscar();
+        UiUtil.showToast("Listado de estudiantes actualizado.", UiUtil.ToastType.INFO);
     }
 
     @FXML
@@ -285,7 +354,20 @@ public class UsuariosController {
                         u.getTelefono()))
                 .toList();
 
+        UsuarioSolicitante prevSel = tblUsuarios.getSelectionModel().getSelectedItem();
+        Integer prevId = prevSel != null ? prevSel.getIdUsuario() : null;
+
         tblUsuarios.setItems(FXCollections.observableArrayList(filtrados));
+        if (prevId != null) {
+            filtrados.stream()
+                    .filter(u -> u.getIdUsuario() == prevId)
+                    .findFirst()
+                    .ifPresentOrElse(
+                            u -> tblUsuarios.getSelectionModel().select(u),
+                            () -> tblUsuarios.getSelectionModel().clearSelection());
+        } else {
+            tblUsuarios.getSelectionModel().clearSelection();
+        }
         lblResumenUsuarios.setText(hayFiltro
                 ? "Mostrando " + filtrados.size() + " de " + todosEstudiantes.size() + " estudiantes"
                 : todosEstudiantes.size() + (todosEstudiantes.size() == 1 ? " estudiante" : " estudiantes"));
@@ -300,12 +382,14 @@ public class UsuariosController {
             return;
         }
         boolean desactivar = sel.isActivo();
-        if (desactivar && (sel.getPrestamosActivos() > 0 || sel.getPrestamosVencidos() > 0)) {
+        if (desactivar && (sel.getPrestamosActivos() > 0
+                || sel.getPrestamosVencidos() > 0
+                || sel.getIncidenciasPendientes() > 0)) {
             AlertUtil.warning("Acción bloqueada",
-                    "No puede desactivar al estudiante mientras tenga préstamos activos o vencidos.");
+                    "No puede desactivar al estudiante mientras tenga préstamos activos, vencidos o incidencias pendientes.");
             return;
         }
-        String titulo = desactivar ? "Desactivar Estudiante (Borrado Lógico)" : "Reactivar Estudiante";
+        String titulo = desactivar ? "Desactivar Estudiante" : "Reactivar Estudiante";
         String mensaje = desactivar
                 ? "¿Confirma desactivar a " + sel.getNombreCompleto() + " (No. Cuenta " + sel.getIdentificadorInstitucional() + ")?"
                         + "\nSu historial de préstamos e incidencias se conservará intacto."
@@ -313,14 +397,15 @@ public class UsuariosController {
         if (!AlertUtil.confirm(titulo, mensaje)) {
             return;
         }
-        sel.setActivo(!desactivar);
+        UsuarioSolicitante draft = copiarUsuario(sel);
+        draft.setActivo(!desactivar);
         try {
-            usuarioDAO.actualizar(sel);
+            usuarioDAO.actualizar(draft);
             handleBuscar();
             AlertUtil.success(
                     desactivar ? "Estudiante Desactivado" : "Estudiante Reactivado",
-                    desactivar ? "¡Estudiante desactivado lógicamente!" : "¡Estudiante reactivado exitosamente!",
-                    sel.getNombreCompleto() + " (" + sel.getIdentificadorInstitucional() + ")"
+                    desactivar ? "¡Estudiante desactivado!" : "¡Estudiante reactivado exitosamente!",
+                    draft.getNombreCompleto() + " (" + draft.getIdentificadorInstitucional() + ")"
                             + (desactivar ? "\nQuedó inactivo conservando todo su historial." : "\nYa puede solicitar préstamos."));
         } catch (SQLException ex) {
             AlertUtil.error("Error al actualizar estado", ex.getMessage());
@@ -359,22 +444,18 @@ public class UsuariosController {
 
         TextField txtIdentificador = new TextField();
         txtIdentificador.setPromptText("Ej. 20232000145 (11 dígitos)");
-        UiUtil.applyDigitsLimit(txtIdentificador, 11);
 
         TextField txtNombre = new TextField();
         txtNombre.setPromptText("Nombre completo del estudiante");
-        UiUtil.applyPersonNameFilter(txtNombre, 120);
 
         ComboBox<Carrera> cmbCarrera = new ComboBox<>(FXCollections.observableArrayList(carreras));
         cmbCarrera.setMaxWidth(Double.MAX_VALUE);
 
         TextField txtCorreo = new TextField();
         txtCorreo.setPromptText("estudiante@unah.hn");
-        UiUtil.applyNoWhitespaceFilter(txtCorreo, 120);
 
         TextField txtTelefono = new TextField();
         txtTelefono.setPromptText("9845-1122 (8 dígitos HN)");
-        UiUtil.applyHondurasPhoneMask(txtTelefono);
 
         CheckBox chkActivo = new CheckBox("Estudiante activo para solicitar préstamos");
         chkActivo.setSelected(true);
@@ -394,6 +475,11 @@ public class UsuariosController {
         } else if (!carreras.isEmpty()) {
             cmbCarrera.setValue(carreras.get(0));
         }
+
+        UiUtil.applyDigitsLimit(txtIdentificador, 11);
+        UiUtil.applyPersonNameFilter(txtNombre, 120);
+        UiUtil.applyNoWhitespaceFilter(txtCorreo, 120);
+        UiUtil.applyHondurasPhoneMask(txtTelefono);
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
@@ -429,15 +515,24 @@ public class UsuariosController {
                 "Número de Cuenta de 11 dígitos y teléfono estándar de Honduras (8 dígitos)",
                 btnGuardar);
 
-        UiUtil.installAutoClearError(txtIdentificador, txtNombre, cmbCarrera, txtCorreo, txtTelefono);
+        UiUtil.installAutoClearError(txtIdentificador, txtNombre, cmbCarrera, txtCorreo, txtTelefono, chkActivo);
         UiUtil.attachValidation(dialog, btnGuardar, () -> {
-            UiUtil.clearFieldErrors(txtIdentificador, txtNombre, cmbCarrera, txtCorreo, txtTelefono);
+            UiUtil.clearFieldErrors(txtIdentificador, txtNombre, cmbCarrera, txtCorreo, txtTelefono, chkActivo);
             List<String> errs = new ArrayList<>();
 
             String errCuenta = ValidationUtil.validarCuentaUnah(txtIdentificador.getText());
             if (errCuenta != null) {
                 UiUtil.markFieldError(txtIdentificador, true);
                 errs.add(errCuenta);
+            } else {
+                String cuenta = ValidationUtil.safeTrim(txtIdentificador.getText());
+                boolean duplicada = todosEstudiantes.stream()
+                        .anyMatch(u -> cuenta.equals(u.getIdentificadorInstitucional())
+                                && (!esEdicion || u.getIdUsuario() != existente.getIdUsuario()));
+                if (duplicada) {
+                    UiUtil.markFieldError(txtIdentificador, true);
+                    errs.add("Ya existe otro estudiante registrado con el No. de Cuenta " + cuenta + ".");
+                }
             }
             String errNombre = ValidationUtil.validarNombrePersona(txtNombre.getText(), "El nombre completo");
             if (errNombre != null) {
@@ -458,12 +553,19 @@ public class UsuariosController {
                 UiUtil.markFieldError(txtTelefono, true);
                 errs.add(errTel);
             }
+            if (esEdicion && !chkActivo.isSelected()
+                    && (existente.getPrestamosActivos() > 0
+                            || existente.getPrestamosVencidos() > 0
+                            || existente.getIncidenciasPendientes() > 0)) {
+                UiUtil.markFieldError(chkActivo, true);
+                errs.add("No puede desactivar al estudiante mientras tenga préstamos activos/vencidos o incidencias pendientes.");
+            }
             return UiUtil.formatValidationErrors(errs);
         }, lblErr);
 
         Optional<ButtonType> result = dialog.showAndWait();
         if (result.isPresent() && result.get() == btnGuardar) {
-            UsuarioSolicitante u = esEdicion ? existente : new UsuarioSolicitante();
+            UsuarioSolicitante u = esEdicion ? copiarUsuario(existente) : new UsuarioSolicitante();
             u.setTipoUsuario("ESTUDIANTE");
             u.setIdentificadorInstitucional(txtIdentificador.getText().trim());
             u.setNombreCompleto(txtNombre.getText().trim());
@@ -492,5 +594,22 @@ public class UsuariosController {
                 AlertUtil.error("Error al guardar estudiante", ex.getMessage());
             }
         }
+    }
+
+    private static UsuarioSolicitante copiarUsuario(UsuarioSolicitante src) {
+        UsuarioSolicitante copy = new UsuarioSolicitante();
+        copy.setIdUsuario(src.getIdUsuario());
+        copy.setTipoUsuario(src.getTipoUsuario());
+        copy.setIdentificadorInstitucional(src.getIdentificadorInstitucional());
+        copy.setNombreCompleto(src.getNombreCompleto());
+        copy.setIdCarrera(src.getIdCarrera());
+        copy.setCarreraNombre(src.getCarreraNombre());
+        copy.setCorreo(src.getCorreo());
+        copy.setTelefono(src.getTelefono());
+        copy.setActivo(src.isActivo());
+        copy.setPrestamosActivos(src.getPrestamosActivos());
+        copy.setPrestamosVencidos(src.getPrestamosVencidos());
+        copy.setIncidenciasPendientes(src.getIncidenciasPendientes());
+        return copy;
     }
 }

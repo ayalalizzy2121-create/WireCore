@@ -19,6 +19,7 @@
 
 <TabPane fx:id="rootTabPane" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
          fx:controller="hn.unah.choluteca.lab.controller.ReportesController"
+         styleClass="reportes-tab-pane"
          tabClosingPolicy="UNAVAILABLE">
 
     <!-- 1. Resumen Ejecutivo, Top Equipos y Uso por Carrera -->
@@ -30,7 +31,7 @@
                     <Label text="Métricas consolidadas de inventario, demanda estudiantil, cumplimiento y mantenimiento" styleClass="form-hint"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Actualizar Métricas" styleClass="btn-primary" minWidth="-Infinity" onAction="#cargarTodoReportes"/>
+                <Button text="Actualizar Métricas" styleClass="btn-secondary" minWidth="-Infinity" onAction="#cargarTodoReportes"/>
             </HBox>
 
             <GridPane hgap="12">
@@ -41,25 +42,25 @@
                     <ColumnConstraints hgrow="ALWAYS" percentWidth="25"/>
                 </columnConstraints>
 
-                <VBox styleClass="kpi-card kpi-accent-green" spacing="3" GridPane.columnIndex="0">
+                <VBox styleClass="kpi-card, kpi-accent-green" spacing="3" GridPane.columnIndex="0">
                     <Label text="DISPONIBILIDAD REAL" styleClass="kpi-label"/>
                     <Label fx:id="lblKpiDispValor" text="0%" styleClass="kpi-value-success"/>
                     <Label fx:id="lblKpiDispSub" text="0 / 0 unidades" styleClass="form-hint"/>
                 </VBox>
 
-                <VBox styleClass="kpi-card kpi-accent-navy" spacing="3" GridPane.columnIndex="1">
+                <VBox styleClass="kpi-card, kpi-accent-navy" spacing="3" GridPane.columnIndex="1">
                     <Label text="CUMPLIMIENTO DE ENTREGAS" styleClass="kpi-label"/>
                     <Label fx:id="lblKpiCumplValor" text="100%" styleClass="kpi-value"/>
                     <Label fx:id="lblKpiCumplSub" text="0 vencidos" styleClass="form-hint"/>
                 </VBox>
 
-                <VBox styleClass="kpi-card kpi-accent-gold" spacing="3" GridPane.columnIndex="2">
+                <VBox styleClass="kpi-card, kpi-accent-gold" spacing="3" GridPane.columnIndex="2">
                     <Label text="COSTO EST. INCIDENCIAS" styleClass="kpi-label"/>
                     <Label fx:id="lblKpiCostosValor" text="L 0.00" styleClass="kpi-value-warning"/>
                     <Label fx:id="lblKpiCostosSub" text="0 abierta(s)" styleClass="form-hint"/>
                 </VBox>
 
-                <VBox styleClass="kpi-card kpi-accent-red" spacing="3" GridPane.columnIndex="3">
+                <VBox styleClass="kpi-card, kpi-accent-red" spacing="3" GridPane.columnIndex="3">
                     <Label text="ALERTAS VIDA ÚTIL / TALLER" styleClass="kpi-label"/>
                     <Label fx:id="lblKpiVidaValor" text="0" styleClass="kpi-value-danger"/>
                     <Label fx:id="lblKpiVidaSub" text="Equipos con atención" styleClass="form-hint"/>
@@ -71,8 +72,8 @@
                     <Label text="Equipos Más Solicitados" styleClass="section-title"/>
                     <FlowPane hgap="8" vgap="6">
                         <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirTopEquipos"/>
-                        <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarTopEquiposPdf"/>
-                        <Button text="Exportar CSV" styleClass="btn-ghost" minWidth="-Infinity" onAction="#exportarTopEquiposCsv"/>
+                        <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarTopEquiposPdf"/>
+                        <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarTopEquiposCsv"/>
                     </FlowPane>
                     <TableView fx:id="tblTopEquipos" VBox.vgrow="ALWAYS">
                         <columns>
@@ -90,8 +91,8 @@
                     <Label text="Uso y Cumplimiento por Carrera" styleClass="section-title"/>
                     <FlowPane hgap="8" vgap="6">
                         <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirCarreras"/>
-                        <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarCarrerasPdf"/>
-                        <Button text="Exportar CSV" styleClass="btn-ghost" minWidth="-Infinity" onAction="#exportarCarrerasCsv"/>
+                        <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarCarrerasPdf"/>
+                        <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarCarrerasCsv"/>
                     </FlowPane>
                     <TableView fx:id="tblPorCarrera" VBox.vgrow="ALWAYS">
                         <columns>
@@ -119,7 +120,7 @@
                 <Label fx:id="lblDispResumen" text="0 equipos" styleClass="form-hint" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirDisponibilidad"/>
-                <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarDisponibilidadPdf"/>
+                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarDisponibilidadPdf"/>
                 <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarDisponibilidad"/>
             </HBox>
             <TableView fx:id="tblDisponibilidad" VBox.vgrow="ALWAYS">
@@ -145,7 +146,7 @@
                 <Label fx:id="lblQtResumen" text="0 registros" styleClass="form-hint" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirQuienTiene"/>
-                <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarQuienTienePdf"/>
+                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarQuienTienePdf"/>
                 <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarQuienTiene"/>
             </HBox>
             <TableView fx:id="tblQuienTiene" VBox.vgrow="ALWAYS">
@@ -175,7 +176,7 @@
                     <Label fx:id="lblHistPrestResumen" text="0 préstamos" styleClass="form-hint"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirHistPrest"/>
-                    <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarHistPrestPdf"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarHistPrestPdf"/>
                     <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarHistPrestCsv"/>
                 </HBox>
                 <TableView fx:id="tblHistPrestamos" VBox.vgrow="ALWAYS">
@@ -200,7 +201,7 @@
                     <Label fx:id="lblIncReporteResumen" text="0 incidencias · L 0.00" styleClass="form-hint"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirIncReporte"/>
-                    <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarIncReportePdf"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarIncReportePdf"/>
                     <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarIncReporteCsv"/>
                 </HBox>
                 <TableView fx:id="tblIncReporte" VBox.vgrow="ALWAYS">
@@ -230,7 +231,7 @@
                 <Label fx:id="lblVidaResumen" text="0 equipos" styleClass="form-hint"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirVida"/>
-                <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarVidaPdf"/>
+                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarVidaPdf"/>
                 <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarVidaCsv"/>
             </HBox>
             <TableView fx:id="tblVidaUtil" VBox.vgrow="ALWAYS">
@@ -285,7 +286,7 @@
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Actualizar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#cargarHistorialAuditorias"/>
                 <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirActas"/>
-                <Button text="Guardar PDF" styleClass="btn-gold" minWidth="-Infinity" onAction="#exportarActasPdf"/>
+                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarActasPdf"/>
                 <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarActasCsv"/>
             </HBox>
             <TableView fx:id="tblHistAuditorias" VBox.vgrow="ALWAYS">

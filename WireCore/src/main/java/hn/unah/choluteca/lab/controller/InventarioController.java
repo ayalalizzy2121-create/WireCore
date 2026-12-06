@@ -19,9 +19,11 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
@@ -59,6 +61,7 @@ public class InventarioController {
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<CategoriaRecurso> cmbCategoriaFiltro;
     @FXML private ComboBox<String> cmbEstadoFiltro;
+    @FXML private Button btnLimpiar;
     @FXML private Button btnNuevoKit;
     @FXML private Button btnNuevoRecurso;
     @FXML private Button btnEditarRecurso;
@@ -97,6 +100,7 @@ public class InventarioController {
     private final RecursoDAO recursoDAO = new RecursoDAO();
     private final CatalogoDAO catalogoDAO = new CatalogoDAO();
     private final ImagenRecursoService imagenService = new ImagenRecursoService();
+    private boolean suprimiendoFiltros = false;
 
     @FXML
     public void initialize() {
@@ -109,6 +113,7 @@ public class InventarioController {
         btnVerFoto.setDisable(true);
         btnVerHistorial.setDisable(true);
         boxKitRapido.setDisable(true);
+        configurarIconosAcciones();
 
         imagenService.renderPreviewEnMarco(boxPreviewImagen, null, 320, 144,
                 "Seleccione un recurso para ver su fotografía", false);
@@ -127,19 +132,64 @@ public class InventarioController {
         handleBuscar();
     }
 
+    private void configurarIconosAcciones() {
+        btnLimpiar.setGraphic(UiUtil.createButtonIcon(
+                "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z",
+                0.56, "btn-icon"));
+        btnLimpiar.setGraphicTextGap(6);
+
+        btnNuevoKit.setGraphic(UiUtil.createButtonIcon(
+                "M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z",
+                0.58, "btn-icon"));
+        btnNuevoKit.setGraphicTextGap(7);
+        btnNuevoKit.setTooltip(new javafx.scene.control.Tooltip("Registrar un kit o paquete con múltiples componentes"));
+
+        btnNuevoRecurso.setGraphic(UiUtil.createButtonIcon(
+                "M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z",
+                0.58, "btn-icon"));
+        btnNuevoRecurso.setGraphicTextGap(7);
+        btnNuevoRecurso.setTooltip(new javafx.scene.control.Tooltip("Registrar un equipo o recurso individual"));
+
+        btnEditarRecurso.setGraphic(UiUtil.createButtonIcon(
+                "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+                0.54, "btn-icon"));
+        btnEditarRecurso.setGraphicTextGap(5);
+
+        btnCambiarEstado.setGraphic(UiUtil.createButtonIcon(
+                "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+                0.54, "btn-icon"));
+        btnCambiarEstado.setGraphicTextGap(5);
+
+        btnVerFoto.setGraphic(UiUtil.createButtonIcon(
+                "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+                0.54, "btn-icon"));
+        btnVerFoto.setGraphicTextGap(5);
+
+        btnVerHistorial.setGraphic(UiUtil.createButtonIcon(
+                "M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+                0.54, "btn-icon"));
+        btnVerHistorial.setGraphicTextGap(5);
+
+        btnGestionarKit.setGraphic(UiUtil.createButtonIcon(
+                "M14 10H2v2h12v-2zm0-4H2v2h12V6zM2 16h8v-2H2v2zm19.5-4.5L23 13l-6.99 7-4.51-4.5L13 14l3.01 3 5.49-5.5z",
+                0.54, "btn-icon"));
+        btnGestionarKit.setGraphicTextGap(5);
+    }
+
     private void cargarFiltros() {
         cmbEstadoFiltro.setItems(FXCollections.observableArrayList(
                 "TODOS", "DISPONIBLE", "PRESTADO", "EN_REPARACION", "DADO_DE_BAJA"));
         cmbEstadoFiltro.setValue("TODOS");
+        UiUtil.applyEnumDisplay(cmbEstadoFiltro);
 
+        CategoriaRecurso todasCat = new CategoriaRecurso(0, "Todas las categorías");
+        cmbCategoriaFiltro.getItems().setAll(todasCat);
+        cmbCategoriaFiltro.setValue(todasCat);
         try {
             List<CategoriaRecurso> cats = catalogoDAO.listarCategorias();
-            CategoriaRecurso todasCat = new CategoriaRecurso(0, "Todas las categorías");
-            cmbCategoriaFiltro.getItems().add(todasCat);
             cmbCategoriaFiltro.getItems().addAll(cats);
-            cmbCategoriaFiltro.setValue(todasCat);
         } catch (SQLException ex) {
-            AlertUtil.error("Error", "No se pudieron cargar los filtros de inventario: " + ex.getMessage());
+            AlertUtil.error("Error", "No se pudieron cargar las categorías del catálogo: " + ex.getMessage());
         }
     }
 
@@ -182,9 +232,15 @@ public class InventarioController {
     }
 
     private void configurarListeners() {
-        txtBuscar.textProperty().addListener((o, ov, nv) -> handleBuscar());
-        cmbCategoriaFiltro.valueProperty().addListener((o, ov, nv) -> handleBuscar());
-        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> handleBuscar());
+        txtBuscar.textProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) handleBuscar();
+        });
+        cmbCategoriaFiltro.valueProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) handleBuscar();
+        });
+        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) handleBuscar();
+        });
 
         tblRecursos.getSelectionModel().selectedItemProperty().addListener((o, ov, sel) -> actualizarPanelLateral(sel));
     }
@@ -211,11 +267,12 @@ public class InventarioController {
 
         boolean puedeEditar = SessionManager.canOperateLoansAndInventory()
                 && SessionManager.canManageCustodio(sel.getIdCustodio());
-        btnEditarRecurso.setDisable(!puedeEditar);
-        btnGestionarKit.setDisable(!puedeEditar);
+        boolean puedeGestionarKit = puedeEditar && sel.isEsKit() && sel.isActivo();
+        btnEditarRecurso.setDisable(!puedeEditar || !sel.isActivo());
+        btnGestionarKit.setDisable(!puedeGestionarKit);
         btnCambiarEstado.setDisable(!puedeEditar);
         btnVerHistorial.setDisable(false);
-        boxKitRapido.setDisable(!puedeEditar);
+        boxKitRapido.setDisable(!puedeGestionarKit);
 
         Optional<Image> optImg = imagenService.cargarImagen(sel.getImagenRuta(), 330, 144);
         imagenService.renderPreviewEnMarco(
@@ -269,11 +326,16 @@ public class InventarioController {
 
     @FXML
     private void handleLimpiarFiltros() {
-        txtBuscar.clear();
-        if (!cmbCategoriaFiltro.getItems().isEmpty()) {
-            cmbCategoriaFiltro.setValue(cmbCategoriaFiltro.getItems().get(0));
+        suprimiendoFiltros = true;
+        try {
+            txtBuscar.clear();
+            if (!cmbCategoriaFiltro.getItems().isEmpty()) {
+                cmbCategoriaFiltro.setValue(cmbCategoriaFiltro.getItems().get(0));
+            }
+            cmbEstadoFiltro.setValue("TODOS");
+        } finally {
+            suprimiendoFiltros = false;
         }
-        cmbEstadoFiltro.setValue("TODOS");
         handleBuscar();
     }
 
@@ -308,11 +370,21 @@ public class InventarioController {
     @FXML
     private void handleAgregarComponenteRapido() {
         Recurso sel = tblRecursos.getSelectionModel().getSelectedItem();
-        if (sel == null) return;
+        if (sel == null || !sel.isActivo() || !sel.isEsKit()) {
+            AlertUtil.warning("Acción no disponible", "Seleccione un kit activo para agregar componentes.");
+            return;
+        }
         String nombre = ValidationUtil.safeTrim(txtKitRapidoNombre.getText());
         if (nombre.isEmpty() || nombre.replaceAll("[^\\p{L}0-9]", "").length() < 2) {
             AlertUtil.warning("Componente inválido",
                     "Escriba un nombre válido para el componente o accesorio (mínimo 2 letras o números).");
+            return;
+        }
+        boolean yaExiste = tblDetalleKit.getItems().stream()
+                .anyMatch(k -> k.getNombreComponente() != null && k.getNombreComponente().equalsIgnoreCase(nombre));
+        if (yaExiste) {
+            AlertUtil.warning("Componente duplicado",
+                    "El componente \"" + nombre + "\" ya figura en este kit. Use 'Gestionar' para editarlo si es necesario.");
             return;
         }
         try {
@@ -337,6 +409,10 @@ public class InventarioController {
         KitComponente kc = tblDetalleKit.getSelectionModel().getSelectedItem();
         if (kc == null) {
             AlertUtil.warning("Selección requerida", "Seleccione un componente de la lista lateral para quitarlo.");
+            return;
+        }
+        if (!AlertUtil.confirm("Quitar componente",
+                "¿Confirma quitar \"" + kc.getNombreComponente() + "\" de este kit?")) {
             return;
         }
         try {
@@ -452,12 +528,20 @@ public class InventarioController {
 
         ComboBox<String> cmbFisico = new ComboBox<>(FXCollections.observableArrayList("OPTIMO", "BUENO", "DESGASTE", "DANADO"));
         cmbFisico.setMaxWidth(Double.MAX_VALUE);
+        UiUtil.applyEnumDisplay(cmbFisico);
         TextField txtUbicacion = new TextField();
         txtUbicacion.setPromptText("Ej. Estante A-01 Lab Redes");
         UiUtil.applyMaxLength(txtUbicacion, 120);
         DatePicker dpAdquisicion = new DatePicker();
         dpAdquisicion.setMaxWidth(Double.MAX_VALUE);
         UiUtil.configureDatePicker(dpAdquisicion);
+        Button btnLimpiarFecha = new Button("Limpiar");
+        UiUtil.styleInlineButton(btnLimpiarFecha, "btn-ghost");
+        btnLimpiarFecha.setFocusTraversable(false);
+        btnLimpiarFecha.setOnAction(e -> dpAdquisicion.setValue(null));
+        HBox.setHgrow(dpAdquisicion, Priority.ALWAYS);
+        HBox boxFechaAdq = new HBox(6, dpAdquisicion, btnLimpiarFecha);
+        boxFechaAdq.setAlignment(Pos.CENTER_LEFT);
         TextField txtVidaUtil = new TextField();
         txtVidaUtil.setPromptText("Ej. 48 (meses)");
         UiUtil.applyDigitsLimit(txtVidaUtil, 3);
@@ -543,19 +627,22 @@ public class InventarioController {
         txtCompObs.setOnAction(e -> agregarDraft.run());
 
         Button btnAddComp = new Button("+ Agregar");
-        btnAddComp.getStyleClass().add("btn-gold");
+        UiUtil.styleInlineButton(btnAddComp, "btn-secondary");
         btnAddComp.setOnAction(e -> agregarDraft.run());
 
         Button btnDelComp = new Button("Quitar seleccionado");
-        btnDelComp.getStyleClass().add("btn-ghost");
+        UiUtil.styleInlineButton(btnDelComp, "btn-ghost");
         btnDelComp.setOnAction(e -> {
             KitComponente selComp = tblKitDraft.getSelectionModel().getSelectedItem();
-            if (selComp != null) {
-                if (selComp.getIdComponente() > 0) {
-                    idsEliminados.add(selComp.getIdComponente());
-                }
-                componentesDraft.remove(selComp);
+            if (selComp == null) {
+                UiUtil.showInlineError(lblErr, "Seleccione un componente de la lista del kit para quitarlo.");
+                return;
             }
+            UiUtil.hideInlineError(lblErr);
+            if (selComp.getIdComponente() > 0) {
+                idsEliminados.add(selComp.getIdComponente());
+            }
+            componentesDraft.remove(selComp);
         });
 
         Button chipRedes = new Button("Plantilla Kit Redes");
@@ -608,7 +695,7 @@ public class InventarioController {
             txtDesc.setText(existente.getDescripcion() == null ? "" : existente.getDescripcion());
             categorias.stream().filter(c -> c.getIdCategoria() == existente.getIdCategoria()).findFirst().ifPresent(cmbCat::setValue);
             spnTotal.getValueFactory().setValue(existente.getCantidadTotal());
-            cmbFisico.setValue(existente.getEstadoFisico());
+            cmbFisico.setValue(existente.getEstadoFisico() == null ? "OPTIMO" : existente.getEstadoFisico());
             txtUbicacion.setText(existente.getUbicacion() == null ? "" : existente.getUbicacion());
             dpAdquisicion.setValue(existente.getFechaAdquisicion());
             txtVidaUtil.setText(existente.getVidaUtilMeses() == null ? "" : String.valueOf(existente.getVidaUtilMeses()));
@@ -643,7 +730,7 @@ public class InventarioController {
         grid.add(UiUtil.createField("Ubicación Física", txtUbicacion), 1, 1);
         grid.add(UiUtil.createField("Cantidad Total *", spnTotal), 0, 2);
         grid.add(UiUtil.createField("Estado Físico", cmbFisico), 1, 2);
-        grid.add(UiUtil.createField("Fecha de Adquisición", dpAdquisicion), 0, 3);
+        grid.add(UiUtil.createField("Fecha de Adquisición", boxFechaAdq), 0, 3);
         grid.add(UiUtil.createField("Vida Útil estimada (meses)", txtVidaUtil), 1, 3);
         grid.add(UiUtil.createField("Descripción breve", txtDesc), 0, 4, 2, 1);
         grid.add(UiUtil.createField("Observaciones físicas previas", txtObs), 0, 5, 2, 1);
@@ -660,9 +747,9 @@ public class InventarioController {
         lblArchivoFoto.setWrapText(true);
 
         Button btnElegirFoto = new Button("Seleccionar imagen...");
-        btnElegirFoto.getStyleClass().add("btn-secondary");
+        UiUtil.styleInlineButton(btnElegirFoto, "btn-secondary");
         Button btnQuitarFoto = new Button("Quitar");
-        btnQuitarFoto.getStyleClass().add("btn-ghost");
+        UiUtil.styleInlineButton(btnQuitarFoto, "btn-ghost");
 
         Runnable refrescarPreviewForm = () -> {
             Optional<Image> optFoto = archivoNuevoSeleccionado[0] != null
@@ -677,7 +764,7 @@ public class InventarioController {
                 lblArchivoFoto.setText("Foto actual: " + rutaImagenActual[0]);
                 btnQuitarFoto.setDisable(false);
             } else {
-                lblArchivoFoto.setText("PNG, JPG o WEBP · Opcional (copia local en imagenes_recursos/)");
+                lblArchivoFoto.setText("PNG, JPG, GIF o BMP (máx. 10 MB) · Opcional (copia local en imagenes_recursos/)");
                 btnQuitarFoto.setDisable(true);
             }
         };
@@ -685,12 +772,17 @@ public class InventarioController {
         btnElegirFoto.setOnAction(e -> {
             File f = imagenService.seleccionarImagenArchivo(dialog.getDialogPane().getScene().getWindow());
             if (f != null) {
-                Optional<Image> test = imagenService.cargarImagenArchivo(f, 104, 72);
-                if (test.isPresent()) {
-                    archivoNuevoSeleccionado[0] = f;
-                    refrescarPreviewForm.run();
-                } else {
-                    AlertUtil.warning("Archivo no válido", "No se pudo leer la imagen seleccionada.");
+                try {
+                    imagenService.validarArchivoImagen(f);
+                    Optional<Image> test = imagenService.cargarImagenArchivo(f, 104, 72);
+                    if (test.isPresent()) {
+                        archivoNuevoSeleccionado[0] = f;
+                        refrescarPreviewForm.run();
+                    } else {
+                        AlertUtil.warning("Archivo no válido", "No se pudo leer la imagen seleccionada.");
+                    }
+                } catch (IOException ex) {
+                    AlertUtil.warning("Archivo no válido", ex.getMessage());
                 }
             }
         });
@@ -753,12 +845,18 @@ public class InventarioController {
             if (errCant != null) {
                 UiUtil.markFieldError(spnTotal, true);
                 errs.add(errCant);
-            } else if (esEdicion) {
+            } else if (esEdicion
+                    && ("DISPONIBLE".equals(existente.getEstadoOperativo())
+                    || "PRESTADO".equals(existente.getEstadoOperativo()))) {
                 int prestadas = Math.max(0, existente.getCantidadTotal() - existente.getCantidadDisponible());
                 if (spnTotal.getValue() < prestadas) {
                     UiUtil.markFieldError(spnTotal, true);
                     errs.add("La cantidad total no puede ser menor que las unidades actualmente prestadas (" + prestadas + ").");
                 }
+            }
+            if (cmbFisico.getValue() == null) {
+                UiUtil.markFieldError(cmbFisico, true);
+                errs.add("Seleccione el estado físico del recurso.");
             }
             if (dpAdquisicion.getValue() != null && dpAdquisicion.getValue().isAfter(LocalDate.now())
                     && (!esEdicion || !dpAdquisicion.getValue().equals(existente.getFechaAdquisicion()))) {
@@ -780,16 +878,23 @@ public class InventarioController {
 
         Optional<ButtonType> res = dialog.showAndWait();
         if (res.isPresent() && res.get() == btnGuardar) {
+            String nuevaRutaGuardada = null;
             try {
-                Recurso r = esEdicion ? existente : new Recurso();
-                r.setNumeroInventario(esEdicion ? existente.getNumeroInventario() : txtInv.getText().trim());
+                Recurso r = new Recurso();
+                if (esEdicion) {
+                    r.setIdRecurso(existente.getIdRecurso());
+                    r.setNumeroInventario(existente.getNumeroInventario());
+                    r.setIdCustodio(existente.getIdCustodio());
+                } else {
+                    r.setNumeroInventario(txtInv.getText().trim());
+                    r.setIdCustodio(SessionManager.getCurrentCustodio().getIdCustodio());
+                }
                 r.setNombre(txtNombre.getText().trim());
                 r.setDescripcion(ValidationUtil.safeTrim(txtDesc.getText()));
                 r.setIdCategoria(cmbCat.getValue().getIdCategoria());
-                r.setIdCustodio(esEdicion ? existente.getIdCustodio() : SessionManager.getCurrentCustodio().getIdCustodio());
                 r.setEsKit(tglKit.isSelected());
                 r.setCantidadTotal(spnTotal.getValue());
-                r.setEstadoFisico(cmbFisico.getValue());
+                r.setEstadoFisico(cmbFisico.getValue() == null ? "OPTIMO" : cmbFisico.getValue());
                 r.setUbicacion(ValidationUtil.safeTrim(txtUbicacion.getText()));
                 r.setFechaAdquisicion(dpAdquisicion.getValue());
                 r.setVidaUtilMeses(ValidationUtil.parseOptionalPositiveInt(txtVidaUtil.getText()));
@@ -797,8 +902,9 @@ public class InventarioController {
 
                 if (archivoNuevoSeleccionado[0] != null) {
                     try {
-                        rutaImagenActual[0] = imagenService.guardarCopiaLocal(
+                        nuevaRutaGuardada = imagenService.guardarCopiaLocal(
                                 archivoNuevoSeleccionado[0], r.getNumeroInventario());
+                        rutaImagenActual[0] = nuevaRutaGuardada;
                     } catch (IOException ioEx) {
                         AlertUtil.error("Error al guardar imagen", ioEx.getMessage());
                         return;
@@ -843,7 +949,9 @@ public class InventarioController {
                             r.getNumeroInventario() + " — " + r.getNombre() + "\nYa está registrado en el catálogo del laboratorio.");
                 }
             } catch (SQLException ex) {
-                AlertUtil.error("Error de base de datos", ex.getMessage());
+                imagenService.eliminarArchivoSilencioso(nuevaRutaGuardada);
+                handleBuscar();
+                AlertUtil.error("Error al guardar recurso", ex.getMessage());
             }
         }
     }
@@ -894,7 +1002,11 @@ public class InventarioController {
     private void handleGestionarKit() {
         Recurso sel = tblRecursos.getSelectionModel().getSelectedItem();
         if (sel == null) {
-            AlertUtil.warning("Selección requerida", "Seleccione un kit o recurso para gestionar sus componentes.");
+            AlertUtil.warning("Selección requerida", "Seleccione un kit para gestionar sus componentes.");
+            return;
+        }
+        if (!sel.isActivo() || !sel.isEsKit()) {
+            AlertUtil.warning("Acción no disponible", "Solo los kits activos admiten edición de componentes.");
             return;
         }
         if (!SessionManager.canManageCustodio(sel.getIdCustodio())) {
@@ -951,6 +1063,13 @@ public class InventarioController {
                 AlertUtil.warning("Componente inválido", "Escriba un nombre válido para el componente (mínimo 2 letras o números).");
                 return;
             }
+            boolean yaExiste = tblKit.getItems().stream()
+                    .anyMatch(k -> k.getNombreComponente() != null && k.getNombreComponente().equalsIgnoreCase(nombreComp));
+            if (yaExiste) {
+                AlertUtil.warning("Componente duplicado",
+                        "El componente \"" + nombreComp + "\" ya está registrado en este kit.");
+                return;
+            }
             try {
                 recursoDAO.agregarComponenteKit(
                         sel.getIdRecurso(),
@@ -968,16 +1087,24 @@ public class InventarioController {
             }
         };
         txtComp.setOnAction(e -> agregar.run());
+        txtObs.setOnAction(e -> agregar.run());
 
         Button btnAgregar = new Button("+ Agregar");
-        btnAgregar.getStyleClass().add("btn-gold");
+        UiUtil.styleInlineButton(btnAgregar, "btn-secondary");
         btnAgregar.setOnAction(e -> agregar.run());
 
         Button btnEliminar = new Button("Eliminar seleccionado");
-        btnEliminar.getStyleClass().add("btn-danger");
+        UiUtil.styleInlineButton(btnEliminar, "btn-danger");
         btnEliminar.setOnAction(e -> {
             KitComponente kc = tblKit.getSelectionModel().getSelectedItem();
-            if (kc == null) return;
+            if (kc == null) {
+                AlertUtil.warning("Selección requerida", "Seleccione un componente de la tabla para eliminarlo.");
+                return;
+            }
+            if (!AlertUtil.confirm("Eliminar componente",
+                    "¿Confirma quitar \"" + kc.getNombreComponente() + "\" de este kit?")) {
+                return;
+            }
             try {
                 recursoDAO.eliminarComponenteKit(kc.getIdComponente(), SessionManager.getCurrentCustodio().getIdCustodio());
                 recargar.run();
@@ -1021,16 +1148,23 @@ public class InventarioController {
                 "DISPONIBLE", "EN_REPARACION", "DADO_DE_BAJA"));
         cmbOp.setMaxWidth(Double.MAX_VALUE);
         cmbOp.setValue("PRESTADO".equals(sel.getEstadoOperativo()) ? "DISPONIBLE" : sel.getEstadoOperativo());
+        UiUtil.applyEnumDisplay(cmbOp);
 
         ComboBox<String> cmbFis = new ComboBox<>(FXCollections.observableArrayList(
                 "OPTIMO", "BUENO", "DESGASTE", "DANADO"));
         cmbFis.setMaxWidth(Double.MAX_VALUE);
-        cmbFis.setValue(sel.getEstadoFisico());
+        cmbFis.setValue(sel.getEstadoFisico() == null ? "OPTIMO" : sel.getEstadoFisico());
+        UiUtil.applyEnumDisplay(cmbFis);
 
         TextArea txtMotivo = new TextArea();
         txtMotivo.setPromptText("Describa el motivo (reparación, desgaste, baja definitiva o reincorporación)...");
         txtMotivo.setPrefRowCount(3);
         UiUtil.applyMaxLength(txtMotivo, 300);
+
+        CheckBox chkConfirmoBaja = new CheckBox("Confirmo retirar este recurso del inventario activo (conservando su historial)");
+        chkConfirmoBaja.setWrapText(true);
+        chkConfirmoBaja.managedProperty().bind(chkConfirmoBaja.visibleProperty());
+        chkConfirmoBaja.setVisible("DADO_DE_BAJA".equals(cmbOp.getValue()));
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
@@ -1043,9 +1177,10 @@ public class InventarioController {
         c2.setHgrow(Priority.ALWAYS);
         grid.getColumnConstraints().addAll(c1, c2);
 
-        grid.add(UiUtil.createField("Nuevo Estado Operativo", cmbOp), 0, 0);
-        grid.add(UiUtil.createField("Nuevo Estado Físico", cmbFis), 1, 0);
+        grid.add(UiUtil.createField("Nuevo Estado Operativo *", cmbOp), 0, 0);
+        grid.add(UiUtil.createField("Nuevo Estado Físico *", cmbFis), 1, 0);
         grid.add(UiUtil.createField("Motivo del cambio *", txtMotivo), 0, 1, 2, 1);
+        grid.add(chkConfirmoBaja, 0, 2, 2, 1);
 
         Label lblErr = UiUtil.createInlineErrorLabel();
         VBox box = new VBox(12,
@@ -1059,22 +1194,45 @@ public class InventarioController {
         UiUtil.styleDialog(dialog, "Cambiar Estado de Recurso",
                 sel.getNumeroInventario() + " — " + sel.getNombre(), btnAplicar);
 
-        UiUtil.installAutoClearError(txtMotivo);
+        Runnable actualizarEstiloBaja = () -> {
+            boolean esBaja = "DADO_DE_BAJA".equals(cmbOp.getValue());
+            chkConfirmoBaja.setVisible(esBaja);
+            if (!esBaja) {
+                chkConfirmoBaja.setSelected(false);
+            }
+            Node btnNode = dialog.getDialogPane().lookupButton(btnAplicar);
+            if (btnNode instanceof Button btn) {
+                UiUtil.styleInlineButton(btn, esBaja ? "btn-danger-solid" : "btn-primary");
+            }
+            UiUtil.resizeDialogToScene(dialog);
+        };
+        cmbOp.valueProperty().addListener((o, ov, nv) -> actualizarEstiloBaja.run());
+        actualizarEstiloBaja.run();
+
+        UiUtil.installAutoClearError(txtMotivo, cmbOp, cmbFis);
         UiUtil.attachValidation(dialog, btnAplicar, () -> {
-            UiUtil.clearFieldErrors(txtMotivo);
+            UiUtil.clearFieldErrors(txtMotivo, cmbOp, cmbFis);
+            List<String> errs = new ArrayList<>();
+            if (cmbOp.getValue() == null) {
+                UiUtil.markFieldError(cmbOp, true);
+                errs.add("Seleccione el nuevo estado operativo.");
+            }
+            if (cmbFis.getValue() == null) {
+                UiUtil.markFieldError(cmbFis, true);
+                errs.add("Seleccione el nuevo estado físico.");
+            }
             if (ValidationUtil.isBlank(txtMotivo.getText())) {
                 UiUtil.markFieldError(txtMotivo, true);
-                return "Debe documentar el motivo del cambio de estado para la bitácora.";
+                errs.add("Debe documentar el motivo del cambio de estado para la bitácora.");
             }
-            return null;
+            if ("DADO_DE_BAJA".equals(cmbOp.getValue()) && !chkConfirmoBaja.isSelected()) {
+                errs.add("Marque la casilla de confirmación para dar de baja este recurso.");
+            }
+            return UiUtil.formatValidationErrors(errs);
         }, lblErr);
 
         Optional<ButtonType> res = dialog.showAndWait();
         if (res.isPresent() && res.get() == btnAplicar) {
-            if ("DADO_DE_BAJA".equals(cmbOp.getValue()) && !AlertUtil.confirm("Confirmar baja definitiva",
-                    "¿Confirma dar de baja definitiva este recurso del inventario activo?")) {
-                return;
-            }
             try {
                 recursoDAO.cambiarEstado(
                         sel.getIdRecurso(),
@@ -1141,7 +1299,8 @@ public class InventarioController {
         try {
             tbl.setItems(FXCollections.observableArrayList(recursoDAO.listarHistorial(sel.getIdRecurso())));
         } catch (SQLException ex) {
-            AlertUtil.error("Error", ex.getMessage());
+            AlertUtil.error("Error", "No se pudo consultar el historial del recurso: " + ex.getMessage());
+            return;
         }
 
         VBox box = new VBox(12,

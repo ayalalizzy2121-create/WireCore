@@ -38,6 +38,7 @@ public class DashboardController {
     @FXML private Label lblResumenHero;
     @FXML private Button btnRapidoPrestamo;
     @FXML private Button btnRapidoUsuario;
+    @FXML private Button btnRefrescar;
     @FXML private Label lblTotalActivos;
 
     @FXML private Label lblDisponibles;
@@ -84,9 +85,27 @@ public class DashboardController {
         btnRapidoPrestamo.setDisable(!puedeOperar);
         btnRapidoUsuario.setDisable(!puedeOperar);
 
+        configurarIconosHero();
         configurarIconosKpi();
         configurarTabla();
         cargarDatos();
+    }
+
+    private void configurarIconosHero() {
+        btnRapidoPrestamo.setGraphic(UiUtil.createButtonIcon(
+                "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z",
+                0.58, "btn-icon"));
+        btnRapidoPrestamo.setGraphicTextGap(7);
+
+        btnRapidoUsuario.setGraphic(UiUtil.createButtonIcon(
+                "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+                0.56, "btn-icon"));
+        btnRapidoUsuario.setGraphicTextGap(7);
+
+        btnRefrescar.setGraphic(UiUtil.createButtonIcon(
+                "M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+                0.56, "btn-icon"));
+        btnRefrescar.setGraphicTextGap(7);
     }
 
     private void configurarIconosKpi() {

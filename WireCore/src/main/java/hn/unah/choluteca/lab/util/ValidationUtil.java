@@ -11,8 +11,8 @@ public final class ValidationUtil {
 
     private static final Pattern CUENTA_UNAH = Pattern.compile("^(19|20)\\d{9}$");
     private static final Pattern TELEFONO_HN = Pattern.compile("^[23789]\\d{3}-?\\d{4}$");
-    private static final Pattern EMAIL_BASICO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
-    private static final Pattern NOMBRE_PERSONA = Pattern.compile("^[\\p{L}][\\p{L}\\s.']*$");
+    private static final Pattern EMAIL_BASICO = Pattern.compile("^[^\\s@,;:]+@[^\\s@,;:]+\\.[^\\s@,;:]{2,}$");
+    private static final Pattern NOMBRE_PERSONA = Pattern.compile("^[\\p{L}][\\p{L}\\s.'-]*$");
     private static final Pattern HOST_VALIDO = Pattern.compile("^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$");
     private static final Pattern DB_NAME_VALIDO = Pattern.compile("^[a-zA-Z0-9_]+$");
     private static final Pattern USER_VALIDO = Pattern.compile("^[a-zA-Z0-9._@-]+$");

@@ -51,7 +51,6 @@ import javafx.scene.layout.VBox;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -65,6 +64,7 @@ public class PrestamosController {
 
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<String> cmbEstadoFiltro;
+    @FXML private Button btnLimpiar;
     @FXML private Button btnNuevoPrestamo;
     @FXML private Button btnImprimirComprobante;
     @FXML private Button btnGuardarPdfComprobante;
@@ -97,30 +97,46 @@ public class PrestamosController {
     private final RecursoDAO recursoDAO = new RecursoDAO();
     private final NotificacionService notificacionService = new NotificacionService();
     private final ImagenRecursoService imagenService = new ImagenRecursoService();
+    private boolean suprimiendoFiltros = false;
 
     @FXML
     public void initialize() {
         cmbEstadoFiltro.setItems(FXCollections.observableArrayList(
                 "TODOS", "ACTIVO", "VENCIDO", "DEVUELTO", "DEVUELTO_CON_INCIDENCIA", "CANCELADO"));
         cmbEstadoFiltro.setValue("TODOS");
+        UiUtil.applyEnumDisplay(cmbEstadoFiltro);
 
         boolean puedeOperar = SessionManager.canOperateLoansAndInventory();
         btnNuevoPrestamo.setDisable(!puedeOperar);
-        btnDevolverItem.setDisable(!puedeOperar);
+        btnDevolverItem.setDisable(true);
         btnAnularPrestamo.setDisable(true);
+        btnEnviarRecordatorio.setDisable(true);
+        btnImprimirComprobante.setDisable(true);
+        btnGuardarPdfComprobante.setDisable(true);
+        configurarIconosAcciones();
 
         configurarTablas();
 
-        txtBuscar.textProperty().addListener((o, ov, nv) -> handleBuscar());
-        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> handleBuscar());
+        txtBuscar.textProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) handleBuscar();
+        });
+        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) handleBuscar();
+        });
 
         tblPrestamos.getSelectionModel().selectedItemProperty().addListener((obs, oldV, sel) -> {
-            boolean puedeAnular = puedeOperar && sel != null
-                    && ("ACTIVO".equals(sel.getEstadoPrestamo()) || "VENCIDO".equals(sel.getEstadoPrestamo()))
-                    && sel.getItemsPendientes() == sel.getTotalItems();
+            boolean tieneSel = sel != null;
+            boolean enCurso = tieneSel
+                    && ("ACTIVO".equals(sel.getEstadoPrestamo()) || "VENCIDO".equals(sel.getEstadoPrestamo()));
+            boolean puedeAnular = puedeOperar && enCurso
+                    && sel.getItemsPendientes() == sel.getTotalItems()
+                    && SessionManager.canManageCustodio(sel.getIdCustodioAutoriza());
+            btnImprimirComprobante.setDisable(!tieneSel);
+            btnGuardarPdfComprobante.setDisable(!tieneSel);
+            btnEnviarRecordatorio.setDisable(!puedeOperar || !enCurso);
             btnAnularPrestamo.setDisable(!puedeAnular);
-            btnDevolverItem.setDisable(!puedeOperar || sel == null || "CANCELADO".equals(sel.getEstadoPrestamo()));
-            if (sel != null) {
+            btnDevolverItem.setDisable(!puedeOperar || !enCurso);
+            if (tieneSel) {
                 cargarDetalle(sel);
             } else {
                 tblDetalle.getItems().clear();
@@ -129,6 +145,43 @@ public class PrestamosController {
         });
 
         handleBuscar();
+    }
+
+    private void configurarIconosAcciones() {
+        btnLimpiar.setGraphic(UiUtil.createButtonIcon(
+                "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z",
+                0.56, "btn-icon"));
+        btnLimpiar.setGraphicTextGap(6);
+
+        btnNuevoPrestamo.setGraphic(UiUtil.createButtonIcon(
+                "M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z",
+                0.58, "btn-icon"));
+        btnNuevoPrestamo.setGraphicTextGap(7);
+
+        btnImprimirComprobante.setGraphic(UiUtil.createButtonIcon(
+                "M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z",
+                0.60, "btn-icon"));
+        btnImprimirComprobante.setGraphicTextGap(7);
+
+        btnGuardarPdfComprobante.setGraphic(UiUtil.createButtonIcon(
+                "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm-2 16l-4-4h2.5v-3h3v3H16l-4 4zm1-9V3.5L18.5 9H13z",
+                0.60, "btn-icon"));
+        btnGuardarPdfComprobante.setGraphicTextGap(7);
+
+        btnEnviarRecordatorio.setGraphic(UiUtil.createButtonIcon(
+                "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
+                0.60, "btn-icon"));
+        btnEnviarRecordatorio.setGraphicTextGap(7);
+
+        btnAnularPrestamo.setGraphic(UiUtil.createButtonIcon(
+                "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z",
+                0.60, "btn-icon"));
+        btnAnularPrestamo.setGraphicTextGap(7);
+
+        btnDevolverItem.setGraphic(UiUtil.createButtonIcon(
+                "M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm4 12h-4v3l-5-5 5-5v3h4v4z",
+                0.58, "btn-icon"));
+        btnDevolverItem.setGraphicTextGap(7);
     }
 
     private void configurarTablas() {
@@ -176,7 +229,12 @@ public class PrestamosController {
             row.setOnMouseClicked(ev -> {
                 if (ev.getClickCount() == 2 && !row.isEmpty() && !row.getItem().isDevuelto()
                         && SessionManager.canOperateLoansAndInventory()) {
-                    handleDevolverItem();
+                    Prestamo selPrest = tblPrestamos.getSelectionModel().getSelectedItem();
+                    if (selPrest != null
+                            && ("ACTIVO".equals(selPrest.getEstadoPrestamo())
+                            || "VENCIDO".equals(selPrest.getEstadoPrestamo()))) {
+                        handleDevolverItem();
+                    }
                 }
             });
             return row;
@@ -190,26 +248,42 @@ public class PrestamosController {
     }
 
     public void filtrarPorEstado(String estado) {
-        cmbEstadoFiltro.setValue(estado);
+        suprimiendoFiltros = true;
+        try {
+            cmbEstadoFiltro.setValue(estado);
+        } finally {
+            suprimiendoFiltros = false;
+        }
         handleBuscar();
     }
 
     public void buscarPorCodigo(String codigo) {
-        cmbEstadoFiltro.setValue("TODOS");
-        txtBuscar.setText(codigo == null ? "" : codigo);
+        suprimiendoFiltros = true;
+        try {
+            cmbEstadoFiltro.setValue("TODOS");
+            txtBuscar.setText(codigo == null ? "" : codigo);
+        } finally {
+            suprimiendoFiltros = false;
+        }
         handleBuscar();
     }
 
     @FXML
     private void handleLimpiar() {
-        txtBuscar.clear();
-        cmbEstadoFiltro.setValue("TODOS");
+        suprimiendoFiltros = true;
+        try {
+            txtBuscar.clear();
+            cmbEstadoFiltro.setValue("TODOS");
+        } finally {
+            suprimiendoFiltros = false;
+        }
         handleBuscar();
     }
 
     @FXML
     private void handleBuscar() {
         try {
+            Prestamo previo = tblPrestamos.getSelectionModel().getSelectedItem();
             List<Prestamo> lista = prestamoDAO.listar(
                     ValidationUtil.safeTrim(txtBuscar.getText()),
                     cmbEstadoFiltro.getValue(),
@@ -218,7 +292,14 @@ public class PrestamosController {
             tblPrestamos.setItems(FXCollections.observableArrayList(lista));
             lblResumenPrestamos.setText(lista.size() + " transacción(es)");
             if (!lista.isEmpty()) {
-                tblPrestamos.getSelectionModel().selectFirst();
+                Optional<Prestamo> mantener = previo == null
+                        ? Optional.empty()
+                        : lista.stream().filter(p -> p.getIdPrestamo() == previo.getIdPrestamo()).findFirst();
+                if (mantener.isPresent()) {
+                    tblPrestamos.getSelectionModel().select(mantener.get());
+                } else {
+                    tblPrestamos.getSelectionModel().selectFirst();
+                }
             } else {
                 tblDetalle.getItems().clear();
             }
@@ -307,7 +388,8 @@ public class PrestamosController {
         txtHoraSalida.setPrefWidth(74);
         UiUtil.applyTimeMask(txtHoraSalida);
         LocalDateTime limiteDefault = ahora.plusHours(3);
-        boolean cruzaMedianoche = limiteDefault.toLocalDate().isAfter(ahora.toLocalDate());
+        boolean casiMedianoche = !ahora.toLocalTime().isBefore(LocalTime.of(23, 55));
+        boolean cruzaMedianoche = limiteDefault.toLocalDate().isAfter(ahora.toLocalDate()) && !casiMedianoche;
         DatePicker dpLimite = new DatePicker(cruzaMedianoche ? ahora.toLocalDate() : limiteDefault.toLocalDate());
         UiUtil.configureDatePicker(dpLimite);
         TextField txtHoraLimite = new TextField(cruzaMedianoche ? "23:59" : limiteDefault.format(DateTimeUtil.TIME_HM));
@@ -315,6 +397,7 @@ public class PrestamosController {
         UiUtil.applyTimeMask(txtHoraLimite);
 
         CheckBox chkMultidia = new CheckBox("Excepción fuera de reglamento (varios días)");
+        chkMultidia.setSelected(limiteDefault.toLocalDate().isAfter(ahora.toLocalDate()) && casiMedianoche);
         TextField txtJustificacion = new TextField();
         txtJustificacion.setPromptText("Justificación obligatoria para préstamo de varios días");
         UiUtil.applyMaxLength(txtJustificacion, 300);
@@ -351,9 +434,16 @@ public class PrestamosController {
         chipJornada.getStyleClass().add("chip-button");
         chipJornada.setOnAction(e -> {
             LocalDateTime base = getBaseSalida.get();
-            dpLimite.setValue(base.toLocalDate());
-            txtHoraLimite.setText(base.toLocalTime().isBefore(LocalTime.of(18, 0)) ? "18:00" : "23:59");
-            chkMultidia.setSelected(false);
+            if (!base.toLocalTime().isBefore(LocalTime.of(23, 55))) {
+                LocalDateTime fin = base.plusHours(2);
+                dpLimite.setValue(fin.toLocalDate());
+                txtHoraLimite.setText(fin.format(DateTimeUtil.TIME_HM));
+                chkMultidia.setSelected(fin.toLocalDate().isAfter(base.toLocalDate()));
+            } else {
+                dpLimite.setValue(base.toLocalDate());
+                txtHoraLimite.setText(base.toLocalTime().isBefore(LocalTime.of(18, 0)) ? "18:00" : "23:59");
+                chkMultidia.setSelected(false);
+            }
         });
         Button chipFinde = new Button("Multi-día (+2 días)");
         chipFinde.getStyleClass().add("chip-button");
@@ -401,22 +491,25 @@ public class PrestamosController {
         cmbRecurso.setMaxWidth(Double.MAX_VALUE);
 
         txtFiltrarRec.textProperty().addListener((o, ov, q) -> {
-            String term = q == null ? "" : q.trim().toLowerCase();
+            String term = ValidationUtil.safeTrim(q);
             recursosFiltrados.setAll(recursosDisponibles.stream()
-                    .filter(r -> term.isEmpty()
-                            || r.getNombre().toLowerCase().contains(term)
-                            || r.getNumeroInventario().toLowerCase().contains(term))
+                    .filter(r -> UiUtil.matchesSearchTokens(term, r.getNombre(), r.getNumeroInventario(), r.getUbicacion()))
                     .toList());
             if (!recursosFiltrados.isEmpty()) {
                 cmbRecurso.getSelectionModel().selectFirst();
+            } else {
+                cmbRecurso.getSelectionModel().clearSelection();
+                cmbRecurso.setValue(null);
             }
         });
 
         Spinner<Integer> spnCant = new Spinner<>();
         UiUtil.configurePositiveIntSpinner(spnCant, 1, 100, 1, false);
         spnCant.setPrefWidth(72);
-        ComboBox<String> cmbEstadoEntrega = new ComboBox<>(FXCollections.observableArrayList("OPTIMO", "BUENO", "DESGASTE"));
+        ComboBox<String> cmbEstadoEntrega = new ComboBox<>(FXCollections.observableArrayList(
+                "OPTIMO", "BUENO", "DESGASTE", "DANADO"));
         cmbEstadoEntrega.setValue("OPTIMO");
+        UiUtil.applyEnumDisplay(cmbEstadoEntrega);
         CheckBox chkAccEntrega = new CheckBox("Accesorios OK");
         chkAccEntrega.setSelected(true);
         TextField txtObsEntrega = new TextField();
@@ -437,8 +530,11 @@ public class PrestamosController {
                 if (spnCant.getValue() > maxDisp) {
                     spnCant.getValueFactory().setValue(1);
                 }
-                cmbEstadoEntrega.setValue("DANADO".equals(nr.getEstadoFisico()) ? "DESGASTE" : nr.getEstadoFisico());
+                String fis = nr.getEstadoFisico();
+                cmbEstadoEntrega.setValue((fis == null || fis.isBlank()) ? "OPTIMO" : fis);
                 txtObsEntrega.setText(nr.getObservacionesFisicas() == null ? "" : nr.getObservacionesFisicas());
+            } else {
+                txtObsEntrega.clear();
             }
             Optional<Image> optImg = nr == null
                     ? Optional.empty()
@@ -477,7 +573,7 @@ public class PrestamosController {
         Label lblErr = UiUtil.createInlineErrorLabel();
 
         Button btnAgregarItem = new Button("+ Agregar Ítem");
-        btnAgregarItem.getStyleClass().add("btn-gold");
+        UiUtil.styleInlineButton(btnAgregarItem, "btn-gold");
         btnAgregarItem.setOnAction(e -> {
             Recurso r = cmbRecurso.getValue();
             if (r == null) {
@@ -500,17 +596,22 @@ public class PrestamosController {
             item.setNumeroInventario(r.getNumeroInventario());
             item.setRecursoNombre(r.getNombre());
             item.setCantidad(cant);
-            item.setEstadoFisicoEntrega(cmbEstadoEntrega.getValue());
+            String estEnt = cmbEstadoEntrega.getValue();
+            item.setEstadoFisicoEntrega(estEnt == null || estEnt.isBlank() ? "OPTIMO" : estEnt);
             item.setAccesoriosVerificados(chkAccEntrega.isSelected());
             item.setObservacionesEntrega(ValidationUtil.safeTrim(txtObsEntrega.getText()));
             carrito.add(item);
         });
 
         Button btnQuitarItem = new Button("Quitar seleccionado");
-        btnQuitarItem.getStyleClass().add("btn-ghost");
+        UiUtil.styleInlineButton(btnQuitarItem, "btn-ghost");
         btnQuitarItem.setOnAction(e -> {
             ItemPrestamoRequest sel = tblCarrito.getSelectionModel().getSelectedItem();
-            if (sel != null) carrito.remove(sel);
+            if (sel != null) {
+                carrito.remove(sel);
+            } else {
+                UiUtil.showInlineError(lblErr, "Seleccione primero un recurso de la tabla inferior para quitarlo.");
+            }
         });
 
         HBox rowSelectRec = new HBox(8, txtFiltrarRec, cmbRecurso, boxMiniFoto);
@@ -563,7 +664,12 @@ public class PrestamosController {
         };
 
         cmbSolicitante.valueProperty().addListener((obs, oldV, sel) -> {
+            UiUtil.clearFieldErrors(selectorEst.searchField());
             chkOverride.setSelected(false);
+            boxElegibilidad.getStyleClass().removeAll("form-card", "block-alert-card", "docente-alert-card");
+            lblElegibilidadTitulo.getStyleClass().removeAll("form-label", "block-alert-title", "docente-alert-title", "status-ok");
+            lblElegibilidad.getStyleClass().removeAll("form-hint", "block-alert-body", "docente-alert-body");
+
             if (sel == null) {
                 estudianteBloqueado[0] = false;
                 chkOverride.setVisible(false);
@@ -574,25 +680,37 @@ public class PrestamosController {
             }
             try {
                 Optional<ElegibilidadUsuario> opt = usuarioDAO.verificarElegibilidad(sel.getIdUsuario());
-                if (opt.isEmpty()) return;
+                if (opt.isEmpty()) {
+                    estudianteBloqueado[0] = true;
+                    chkOverride.setVisible(false);
+                    chkOverride.setManaged(false);
+                    boxElegibilidad.getStyleClass().add("block-alert-card");
+                    lblElegibilidadTitulo.getStyleClass().add("block-alert-title");
+                    lblElegibilidad.getStyleClass().add("block-alert-body");
+                    lblElegibilidadTitulo.setText("Estudiante no encontrado");
+                    lblElegibilidad.setText("No se pudo validar el registro del estudiante seleccionado.");
+                    boxElegibilidad.setVisible(true);
+                    actualizarBloqueoFormulario.run();
+                    return;
+                }
                 ElegibilidadUsuario el = opt.get();
 
                 boolean bloqueado = el.getPrestamosVencidos() > 0 || el.getIncidenciasAbiertas() > 0 || !el.isActivo();
                 estudianteBloqueado[0] = bloqueado;
-                boolean puedeAutorizarExcepcion = bloqueado && SessionManager.isJefe();
+                boolean puedeAutorizarExcepcion = bloqueado && el.isActivo() && SessionManager.isJefe();
                 chkOverride.setVisible(puedeAutorizarExcepcion);
                 chkOverride.setManaged(puedeAutorizarExcepcion);
-
-                boxElegibilidad.getStyleClass().removeAll("form-card", "block-alert-card", "docente-alert-card");
-                lblElegibilidadTitulo.getStyleClass().removeAll("form-label", "block-alert-title", "docente-alert-title", "status-ok");
-                lblElegibilidad.getStyleClass().removeAll("form-hint", "block-alert-body", "docente-alert-body");
 
                 if (bloqueado) {
                     boxElegibilidad.getStyleClass().add("block-alert-card");
                     lblElegibilidadTitulo.getStyleClass().add("block-alert-title");
                     lblElegibilidad.getStyleClass().add("block-alert-body");
-                    lblElegibilidadTitulo.setText("Préstamo restringido por pendientes");
-                    lblElegibilidad.setText("Carrera: " + el.getCarreraNombre()
+                    lblElegibilidadTitulo.setText(!el.isActivo()
+                            ? "Estudiante inactivo en el catálogo"
+                            : "Préstamo restringido por pendientes");
+                    lblElegibilidad.setText(!el.isActivo()
+                            ? "Este estudiante está desactivado y no puede solicitar préstamos hasta reactivarse en Estudiantes."
+                            : "Carrera: " + el.getCarreraNombre()
                             + " · Vencidos: " + el.getPrestamosVencidos()
                             + " · Incidencias abiertas: " + el.getIncidenciasAbiertas()
                             + ".\nSe bloqueó el resto del formulario hasta resolver lo pendiente o autorizar excepción por el Encargado del Laboratorio.");
@@ -607,11 +725,14 @@ public class PrestamosController {
                 boxElegibilidad.setVisible(true);
                 actualizarBloqueoFormulario.run();
             } catch (SQLException ex) {
-                estudianteBloqueado[0] = false;
+                estudianteBloqueado[0] = true;
                 chkOverride.setVisible(false);
                 chkOverride.setManaged(false);
+                boxElegibilidad.getStyleClass().add("block-alert-card");
+                lblElegibilidadTitulo.getStyleClass().add("block-alert-title");
+                lblElegibilidad.getStyleClass().add("block-alert-body");
                 lblElegibilidadTitulo.setText("Error de verificación");
-                lblElegibilidad.setText("Error al verificar elegibilidad: " + ex.getMessage());
+                lblElegibilidad.setText("No se pudo verificar la elegibilidad del estudiante: " + ex.getMessage());
                 boxElegibilidad.setVisible(true);
                 actualizarBloqueoFormulario.run();
             }
@@ -661,6 +782,10 @@ public class PrestamosController {
                     UiUtil.markFieldError(dpLimite, true);
                     UiUtil.markFieldError(txtHoraLimite, true);
                     errs.add("La fecha y hora límite debe ser posterior a la fecha y hora de salida.");
+                } else if (!dtLim.isAfter(LocalDateTime.now())) {
+                    UiUtil.markFieldError(dpLimite, true);
+                    UiUtil.markFieldError(txtHoraLimite, true);
+                    errs.add("La fecha y hora límite debe ser posterior al momento actual.");
                 } else if ((Duration.between(dtSal, dtLim).toHours() > 24 || dpLimite.getValue().isAfter(dpSalida.getValue()))
                         && !chkMultidia.isSelected()) {
                     UiUtil.markFieldError(dpLimite, true);
@@ -696,7 +821,7 @@ public class PrestamosController {
                         dtSalida,
                         dtLimite,
                         chkMultidia.isSelected(),
-                        ValidationUtil.safeTrim(txtJustificacion.getText()),
+                        chkMultidia.isSelected() ? ValidationUtil.safeTrim(txtJustificacion.getText()) : "",
                         txtProposito.getText().trim(),
                         ValidationUtil.safeTrim(txtObsGen.getText()),
                         chkOverride.isSelected(),
@@ -717,28 +842,39 @@ public class PrestamosController {
 
     private void despacharPostPrestamo(String codigo, boolean enviarCorreo, boolean abrirHtml) {
         if (!enviarCorreo && !abrirHtml) return;
+        Prestamo creado;
+        List<DetallePrestamo> dets;
         try {
             List<Prestamo> encontrados = prestamoDAO.listar(codigo, "TODOS", 0);
-            if (encontrados.isEmpty()) return;
-            Prestamo creado = encontrados.get(0);
-            List<DetallePrestamo> dets = prestamoDAO.listarDetalle(creado.getIdPrestamo());
+            creado = encontrados.stream()
+                    .filter(p -> codigo.equals(p.getCodigoPrestamo()))
+                    .findFirst()
+                    .orElse(null);
+            if (creado == null) return;
+            dets = prestamoDAO.listarDetalle(creado.getIdPrestamo());
+        } catch (SQLException ex) {
+            UiUtil.showToast("Préstamo guardado, no se pudo cargar el detalle para notificación: " + ex.getMessage(),
+                    UiUtil.ToastType.WARNING);
+            return;
+        }
 
-            if (abrirHtml) {
+        if (abrirHtml) {
+            try {
                 String html = notificacionService.getHtmlService().renderComprobantePrestamo(creado, dets);
                 notificacionService.getHtmlService().imprimirDocumento("comprobante_" + codigo, html);
+            } catch (IOException ex) {
+                UiUtil.showToast("No se pudo abrir vista de impresión: " + ex.getMessage(), UiUtil.ToastType.WARNING);
             }
-            if (enviarCorreo) {
-                notificacionService.notificarNuevoPrestamo(creado, dets, res -> {
-                    if (res.esExitoso()) {
-                        UiUtil.showToast(res.mensaje(),
-                                res.enviadoPorSmtp() ? UiUtil.ToastType.SUCCESS : UiUtil.ToastType.INFO);
-                    } else {
-                        UiUtil.showToast(res.error(), UiUtil.ToastType.WARNING);
-                    }
-                });
-            }
-        } catch (SQLException | IOException ex) {
-            UiUtil.showToast("Préstamo guardado, aviso HTML/correo pendiente: " + ex.getMessage(), UiUtil.ToastType.WARNING);
+        }
+        if (enviarCorreo) {
+            notificacionService.notificarNuevoPrestamo(creado, dets, res -> {
+                if (res.esExitoso()) {
+                    UiUtil.showToast(res.mensaje(),
+                            res.enviadoPorSmtp() ? UiUtil.ToastType.SUCCESS : UiUtil.ToastType.INFO);
+                } else {
+                    UiUtil.showToast(res.error(), UiUtil.ToastType.WARNING);
+                }
+            });
         }
     }
 
@@ -769,25 +905,39 @@ public class PrestamosController {
         try {
             List<DetallePrestamo> dets = prestamoDAO.listarDetalle(sel.getIdPrestamo());
             String html = notificacionService.getHtmlService().renderComprobantePrestamo(sel, dets);
-            Optional<Path> pdfOpt = notificacionService.getHtmlService().guardarComoPdfConDialogo(
+            notificacionService.getHtmlService().guardarComoPdfAsync(
                     tblPrestamos.getScene().getWindow(),
                     "comprobante_" + sel.getCodigoPrestamo() + ".pdf",
-                    html);
-            if (pdfOpt.isPresent()) {
-                Path pdf = pdfOpt.get();
-                UiUtil.showToast("PDF guardado: " + pdf.getFileName(), UiUtil.ToastType.SUCCESS);
-                notificacionService.getHtmlService().abrirArchivo(pdf);
-            }
+                    html,
+                    pdf -> {
+                        UiUtil.showToast("PDF guardado: " + pdf.getFileName(), UiUtil.ToastType.SUCCESS);
+                        try {
+                            notificacionService.getHtmlService().abrirArchivo(pdf);
+                        } catch (IOException openEx) {
+                            UiUtil.showToast("PDF guardado en " + pdf.getFileName()
+                                    + " (no se pudo abrir automáticamente).", UiUtil.ToastType.WARNING);
+                        }
+                    },
+                    err -> AlertUtil.error("Error al guardar PDF", err)
+            );
         } catch (SQLException | IOException ex) {
-            AlertUtil.error("Error al guardar PDF", ex.getMessage());
+            AlertUtil.error("Error al preparar PDF", ex.getMessage());
         }
     }
 
     @FXML
     private void handleEnviarRecordatorio() {
+        if (!SessionManager.canOperateLoansAndInventory()) {
+            AlertUtil.warning("Acceso restringido", "Solo los encargados del laboratorio pueden enviar recordatorios.");
+            return;
+        }
         Prestamo sel = tblPrestamos.getSelectionModel().getSelectedItem();
         if (sel == null) {
             AlertUtil.warning("Selección requerida", "Seleccione un préstamo de la tabla superior para enviar recordatorio.");
+            return;
+        }
+        if (!"ACTIVO".equals(sel.getEstadoPrestamo()) && !"VENCIDO".equals(sel.getEstadoPrestamo())) {
+            AlertUtil.warning("Acción no disponible", "Solo se pueden enviar recordatorios para préstamos activos o vencidos.");
             return;
         }
         try {
@@ -799,7 +949,9 @@ public class PrestamosController {
                     if (!res.enviadoPorSmtp() && res.archivoVistaPrevia() != null) {
                         try {
                             notificacionService.getHtmlService().abrirEnNavegador(res.archivoVistaPrevia());
-                        } catch (IOException ignored) {
+                        } catch (IOException openEx) {
+                            UiUtil.showToast("Vista previa guardada en correos_generados/ (" + openEx.getMessage() + ").",
+                                    UiUtil.ToastType.WARNING);
                         }
                     }
                 } else {
@@ -818,8 +970,13 @@ public class PrestamosController {
             AlertUtil.warning("Selección requerida", "Seleccione un préstamo de la tabla superior para anularlo.");
             return;
         }
+        if (!SessionManager.canManageCustodio(sel.getIdCustodioAutoriza())) {
+            AlertUtil.warning("Custodia descentralizada",
+                    "Solo el encargado que autorizó el préstamo o Jefatura puede anularlo.");
+            return;
+        }
         if (!"ACTIVO".equals(sel.getEstadoPrestamo()) && !"VENCIDO".equals(sel.getEstadoPrestamo())) {
-            AlertUtil.warning("Acción no disponible", "Solo se pueden anular préstamos en estado ACTIVO o VENCIDO.");
+            AlertUtil.warning("Acción no disponible", "Solo se pueden anular préstamos activos o vencidos.");
             return;
         }
         if (sel.getItemsPendientes() != sel.getTotalItems()) {
@@ -829,13 +986,13 @@ public class PrestamosController {
         }
 
         Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.setTitle("Anular Préstamo (Borrado Lógico)");
+        dialog.setTitle("Anular Préstamo");
         ButtonType btnConfirmar = new ButtonType("Confirmar Anulación", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnConfirmar, ButtonType.CANCEL);
 
         Label lblInfo = new Label(
                 "Esta acción marcará el préstamo " + sel.getCodigoPrestamo()
-                        + " como CANCELADO sin eliminarlo de la base de datos y restituirá al inventario los recursos asignados.");
+                        + " como Cancelado conservando su historial y restituirá al inventario los recursos asignados.");
         lblInfo.getStyleClass().add("info-banner-gold");
         lblInfo.setWrapText(true);
 
@@ -857,6 +1014,7 @@ public class PrestamosController {
 
         UiUtil.styleDialog(dialog, "Anular Préstamo " + sel.getCodigoPrestamo(),
                 sel.getSolicitanteIdentificador() + " — " + sel.getSolicitanteNombre(), btnConfirmar);
+        UiUtil.styleDangerButton(dialog, btnConfirmar);
 
         UiUtil.installAutoClearError(txtMotivo);
         UiUtil.attachValidation(dialog, btnConfirmar, () -> {
@@ -879,7 +1037,7 @@ public class PrestamosController {
                 handleBuscar();
                 AlertUtil.success("Préstamo Anulado",
                         "¡Préstamo anulado exitosamente!",
-                        "El préstamo " + sel.getCodigoPrestamo() + " pasó a estado Cancelado (borrado lógico) y los equipos regresaron al stock disponible.");
+                        "El préstamo " + sel.getCodigoPrestamo() + " fue anulado y los equipos regresaron al stock disponible.");
             } catch (SQLException ex) {
                 AlertUtil.error("No se pudo anular el préstamo", ex.getMessage());
             }
@@ -889,8 +1047,10 @@ public class PrestamosController {
     @FXML
     private void handleDevolverItem() {
         Prestamo prestamoSel = tblPrestamos.getSelectionModel().getSelectedItem();
-        if (prestamoSel != null && "CANCELADO".equals(prestamoSel.getEstadoPrestamo())) {
-            AlertUtil.warning("Préstamo anulado", "Este préstamo fue anulado y no admite devoluciones.");
+        if (prestamoSel != null && !"ACTIVO".equals(prestamoSel.getEstadoPrestamo())
+                && !"VENCIDO".equals(prestamoSel.getEstadoPrestamo())) {
+            AlertUtil.warning("Acción no disponible",
+                    "Solo se pueden devolver recursos de préstamos activos o vencidos.");
             return;
         }
         DetallePrestamo det = tblDetalle.getSelectionModel().getSelectedItem();
@@ -958,7 +1118,8 @@ public class PrestamosController {
         ComboBox<String> cmbEstadoDev = new ComboBox<>(FXCollections.observableArrayList(
                 "OPTIMO", "BUENO", "DESGASTE", "DANADO"));
         cmbEstadoDev.setMaxWidth(Double.MAX_VALUE);
-        cmbEstadoDev.setValue(det.getEstadoFisicoEntrega());
+        cmbEstadoDev.setValue(det.getEstadoFisicoEntrega() == null ? "OPTIMO" : det.getEstadoFisicoEntrega());
+        UiUtil.applyEnumDisplay(cmbEstadoDev);
         CheckBox chkAccDev = new CheckBox("Accesorios y componentes completos");
         chkAccDev.setSelected(true);
         TextArea txtObsDev = new TextArea();
@@ -986,17 +1147,21 @@ public class PrestamosController {
                 "DANO_FISICO", "FALLA_DESGASTE", "EXTRAVIO_PERDIDA"));
         cmbTipoInc.setMaxWidth(Double.MAX_VALUE);
         cmbTipoInc.setValue("DANO_FISICO");
+        UiUtil.applyEnumDisplay(cmbTipoInc);
         ComboBox<String> cmbSev = new ComboBox<>(FXCollections.observableArrayList("LEVE", "MODERADA", "GRAVE"));
         cmbSev.setMaxWidth(Double.MAX_VALUE);
         cmbSev.setValue("MODERADA");
+        UiUtil.applyEnumDisplay(cmbSev);
         ComboBox<String> cmbAccionInv = new ComboBox<>(FXCollections.observableArrayList(
                 "NINGUNA", "ENVIAR_REPARACION", "DAR_DE_BAJA"));
         cmbAccionInv.setMaxWidth(Double.MAX_VALUE);
         cmbAccionInv.setValue("ENVIAR_REPARACION");
+        UiUtil.applyEnumDisplay(cmbAccionInv);
         ComboBox<String> cmbResolucion = new ComboBox<>(FXCollections.observableArrayList(
                 "REPOSICION", "PAGO", "REPARACION_INTERNA", "NINGUNA"));
         cmbResolucion.setMaxWidth(Double.MAX_VALUE);
         cmbResolucion.setValue("REPOSICION");
+        UiUtil.applyEnumDisplay(cmbResolucion);
         TextField txtMonto = new TextField();
         txtMonto.setPromptText("Ej. 450.00");
         UiUtil.applyDecimalLimit(txtMonto, 7, 2);
@@ -1043,8 +1208,9 @@ public class PrestamosController {
         UiUtil.attachValidation(dialog, btnConfirmar, () -> {
             UiUtil.clearFieldErrors(txtDescInc, txtMonto);
             List<String> errs = new ArrayList<>();
-            if (spnCantDev.getValue() == 0 && !chkIncidencia.isSelected()) {
-                errs.add("Si la cantidad devuelta es 0, debe reportar una incidencia (extravío o daño) para documentar el faltante.");
+            if (spnCantDev.getValue() < det.getCantidadPrestada() && !chkIncidencia.isSelected()) {
+                errs.add("Si devuelve una cantidad menor a la prestada (" + det.getCantidadPrestada()
+                        + "), debe activar el reporte de incidencia para documentar el faltante o daño.");
             }
             if (chkIncidencia.isSelected()) {
                 if (ValidationUtil.isBlank(txtDescInc.getText())) {
@@ -1067,6 +1233,7 @@ public class PrestamosController {
 
         Optional<ButtonType> res = dialog.showAndWait();
         if (res.isPresent() && res.get() == btnConfirmar) {
+            String rutaEvGuardada = null;
             try {
                 BigDecimal monto = chkIncidencia.isSelected()
                         ? ValidationUtil.parseOptionalNonNegativeDecimal(txtMonto.getText())
@@ -1075,8 +1242,8 @@ public class PrestamosController {
                 File archivoEv = chkIncidencia.isSelected() ? evidencePicker.getSelectedFile() : null;
                 if (archivoEv != null) {
                     try {
-                        String rutaEv = imagenService.guardarEvidenciaLocal(archivoEv, det.getNumeroInventario());
-                        descIncidenciaFinal = imagenService.adjuntarRutaEvidencia(descIncidenciaFinal, rutaEv);
+                        rutaEvGuardada = imagenService.guardarEvidenciaLocal(archivoEv, det.getNumeroInventario());
+                        descIncidenciaFinal = imagenService.adjuntarRutaEvidencia(descIncidenciaFinal, rutaEvGuardada);
                     } catch (IOException ioEx) {
                         AlertUtil.error("Error al guardar evidencia", ioEx.getMessage());
                         return;
@@ -1106,6 +1273,7 @@ public class PrestamosController {
                                 ? "\nSe registró la incidencia asociada" + (archivoEv != null ? " con fotografía de evidencia." : " en el historial.")
                                 : "\nEl stock disponible ha sido actualizado."));
             } catch (SQLException ex) {
+                imagenService.eliminarArchivoSilencioso(rutaEvGuardada);
                 AlertUtil.error("Error al procesar devolución", ex.getMessage());
             }
         }

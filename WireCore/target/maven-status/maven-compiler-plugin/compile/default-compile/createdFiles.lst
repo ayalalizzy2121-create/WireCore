@@ -14,6 +14,7 @@ hn\unah\choluteca\lab\service\NotificacionService.class
 hn\unah\choluteca\lab\dao\RecursoDAO.class
 hn\unah\choluteca\lab\model\ItemPrestamoRequest.class
 hn\unah\choluteca\lab\model\Prestamo.class
+hn\unah\choluteca\lab\util\UiUtil$3.class
 hn\unah\choluteca\lab\controller\UsuariosController$2.class
 hn\unah\choluteca\lab\model\Incidencia.class
 hn\unah\choluteca\lab\controller\PrestamosController.class

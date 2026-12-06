@@ -175,12 +175,19 @@ public class PrestamoDAO extends BaseDAO {
     }
 
     private static String serializeItemsToJson(List<ItemPrestamoRequest> items) {
+        if (items == null || items.isEmpty()) {
+            return "[]";
+        }
         StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < items.size(); i++) {
-            ItemPrestamoRequest it = items.get(i);
-            if (i > 0) {
+        boolean first = true;
+        for (ItemPrestamoRequest it : items) {
+            if (it == null) {
+                continue;
+            }
+            if (!first) {
                 sb.append(',');
             }
+            first = false;
             sb.append('{')
               .append("\"idRecurso\":").append(it.getIdRecurso()).append(',')
               .append("\"cantidad\":").append(it.getCantidad()).append(',')
@@ -197,12 +204,28 @@ public class PrestamoDAO extends BaseDAO {
         if (value == null) {
             return "null";
         }
-        String escaped = value
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
-        return "\"" + escaped + "\"";
+        StringBuilder sb = new StringBuilder(value.length() + 8);
+        sb.append('"');
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+                }
+            }
+        }
+        sb.append('"');
+        return sb.toString();
     }
 }

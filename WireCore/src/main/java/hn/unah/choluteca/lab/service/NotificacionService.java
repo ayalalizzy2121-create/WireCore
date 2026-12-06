@@ -33,6 +33,9 @@ public final class NotificacionService {
 
     public void notificarNuevoPrestamo(Prestamo prestamo, List<DetallePrestamo> detalles,
                                        Consumer<EmailService.EmailResult> uiCallback) {
+        if (prestamo == null) {
+            return;
+        }
         String subject = "[WireCore UNAH] Comprobante de Préstamo " + prestamo.getCodigoPrestamo();
         String mensaje = "Se ha autorizado un préstamo de recursos del Laboratorio de Informática y Redes "
                 + "con fecha límite de entrega el " + DateTimeUtil.format(prestamo.getFechaHoraLimite()) + ".";
@@ -58,6 +61,9 @@ public final class NotificacionService {
 
     public void notificarRecordatorioPrestamo(Prestamo prestamo, List<DetallePrestamo> detalles,
                                               Consumer<EmailService.EmailResult> uiCallback) {
+        if (prestamo == null) {
+            return;
+        }
         boolean vencido = "VENCIDO".equals(prestamo.getEstadoPrestamo());
         String subject = (vencido ? "[URGENTE · VENCIDO] " : "[Recordatorio] ")
                 + "Devolución de préstamo " + prestamo.getCodigoPrestamo();
@@ -87,6 +93,9 @@ public final class NotificacionService {
     }
 
     public void notificarIncidencia(Incidencia inc, Consumer<EmailService.EmailResult> uiCallback) {
+        if (inc == null) {
+            return;
+        }
         String subject = "[WireCore UNAH] Incidencia #" + inc.getIdIncidencia()
                 + " — " + inc.getNumeroInventario();
         String destinatario = inc.getResponsableNombre() != null
@@ -96,12 +105,20 @@ public final class NotificacionService {
                 + "' sobre el recurso " + inc.getNumeroInventario() + " — " + inc.getRecursoNombre() + ".";
 
         boolean abierta = !"RESUELTA".equals(inc.getEstadoIncidencia());
-        String alerta = abierta
-                ? buildAlertBox("#FEF2F2", "#EF4444", "#991B1B",
-                "BLOQUEO ACTIVO: Nuevos préstamos quedan bloqueados hasta resolver esta incidencia ("
-                        + HtmlTemplateService.escapeHtml(UiUtil.formatEnum(inc.getResolucionRequerida())) + ").")
-                : buildAlertBox("#ECFDF5", "#10B981", "#065F46",
-                "Incidencia marcada como RESUELTA.");
+        boolean conEstudiante = inc.getIdResponsableUsuario() != null;
+        String alerta;
+        if (abierta && conEstudiante) {
+            alerta = buildAlertBox("#FEF2F2", "#EF4444", "#991B1B",
+                    "BLOQUEO ACTIVO: Nuevos préstamos quedan bloqueados hasta resolver esta incidencia ("
+                            + HtmlTemplateService.escapeHtml(UiUtil.formatEnum(inc.getResolucionRequerida())) + ").");
+        } else if (abierta) {
+            alerta = buildAlertBox("#FFFBEB", "#FFC72C", "#78350F",
+                    "SEGUIMIENTO TÉCNICO: Incidencia abierta en revisión ("
+                            + HtmlTemplateService.escapeHtml(UiUtil.formatEnum(inc.getResolucionRequerida())) + ").");
+        } else {
+            alerta = buildAlertBox("#ECFDF5", "#10B981", "#065F46",
+                    "Incidencia marcada como resuelta.");
+        }
 
         String descLimpia = imagenService.limpiarDescripcionSinTag(inc.getDescripcion());
         String monto = inc.getMontoEstimado() == null ? "—" : "L " + inc.getMontoEstimado().toPlainString();

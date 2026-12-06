@@ -36,7 +36,7 @@ public final class EmailService {
     }
 
     private static final Path PREVIEW_DIR = Path.of("correos_generados");
-    private static final DateTimeFormatter FILE_TS = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
+    private static final DateTimeFormatter FILE_TS = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS");
 
     private static final ExecutorService MAIL_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "wirecore-mail-worker");
@@ -54,7 +54,14 @@ public final class EmailService {
                                 String htmlBody, String previewPrefix,
                                 Consumer<EmailResult> onComplete) {
         MAIL_EXECUTOR.submit(() -> {
-            EmailResult result = enviarHtmlSincrono(toEmail, ccEmail, subject, htmlBody, previewPrefix);
+            EmailResult result;
+            try {
+                result = enviarHtmlSincrono(toEmail, ccEmail, subject, htmlBody, previewPrefix);
+            } catch (Throwable ex) {
+                result = new EmailResult(false, null, null,
+                        "Error inesperado al procesar el correo: "
+                                + (ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName()));
+            }
             if (onComplete != null) {
                 onComplete.accept(result);
             }
@@ -63,23 +70,6 @@ public final class EmailService {
 
     public EmailResult enviarHtmlSincrono(String toEmail, String ccEmail, String subject,
                                           String htmlBody, String previewPrefix) {
-        MailConfig cfg = MailConfig.getInstance();
-
-        if (!cfg.isSmtpReady()) {
-            try {
-                String fileName = (previewPrefix == null ? "correo" : previewPrefix)
-                        + "_" + LocalDateTime.now().format(FILE_TS) + ".html";
-                Path previewFile = htmlService.guardarHtml(PREVIEW_DIR, fileName, htmlBody);
-                String destinoInfo = (toEmail == null || toEmail.isBlank()) ? "sin destinatario" : toEmail;
-                return new EmailResult(false, previewFile,
-                        "SMTP desactivado · Vista previa HTML guardada (" + destinoInfo + "): " + previewFile.getFileName(),
-                        null);
-            } catch (IOException ex) {
-                return new EmailResult(false, null, null,
-                        "No se pudo guardar vista previa HTML del correo: " + ex.getMessage());
-            }
-        }
-
         if (toEmail == null || toEmail.isBlank()) {
             return new EmailResult(false, null, null,
                     "El destinatario no tiene correo electrónico registrado.");
@@ -87,6 +77,22 @@ public final class EmailService {
         if (!ValidationUtil.isValidEmail(toEmail)) {
             return new EmailResult(false, null, null,
                     "El correo del destinatario no tiene un formato válido: " + toEmail.trim());
+        }
+
+        MailConfig cfg = MailConfig.getInstance();
+
+        if (!cfg.isSmtpReady()) {
+            try {
+                String fileName = (previewPrefix == null ? "correo" : previewPrefix)
+                        + "_" + LocalDateTime.now().format(FILE_TS) + ".html";
+                Path previewFile = htmlService.guardarHtml(PREVIEW_DIR, fileName, htmlBody);
+                return new EmailResult(false, previewFile,
+                        "SMTP desactivado · Vista previa HTML guardada (" + toEmail.trim() + "): " + previewFile.getFileName(),
+                        null);
+            } catch (IOException ex) {
+                return new EmailResult(false, null, null,
+                        "No se pudo guardar vista previa HTML del correo: " + ex.getMessage());
+            }
         }
 
         try {
@@ -118,13 +124,14 @@ public final class EmailService {
         props.put("mail.smtp.connectiontimeout", "8000");
         props.put("mail.smtp.timeout", "10000");
         props.put("mail.smtp.writetimeout", "10000");
-        props.put("mail.smtp.ssl.protocols", "TLSv1.2");
+        props.put("mail.smtp.ssl.protocols", "TLSv1.2 TLSv1.3");
         props.put("mail.smtp.ssl.trust", cfg.getHost());
 
         if ("465".equals(cfg.getPort())) {
             props.put("mail.smtp.ssl.enable", "true");
         } else if (cfg.isStarttls()) {
             props.put("mail.smtp.starttls.enable", "true");
+            props.put("mail.smtp.starttls.required", "true");
         }
 
         String rawPass = cfg.getPassword() == null ? "" : cfg.getPassword();

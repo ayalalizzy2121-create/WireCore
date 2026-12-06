@@ -58,6 +58,7 @@ public class ReporteDAO extends BaseDAO {
                     r.setEstadoOperativo(rs.getString("estado_operativo"));
                     r.setUbicacion(rs.getString("ubicacion"));
                     r.setImagenRuta(rs.getString("imagen_ruta"));
+                    r.setActivo(true);
                     list.add(r);
                 }
             }

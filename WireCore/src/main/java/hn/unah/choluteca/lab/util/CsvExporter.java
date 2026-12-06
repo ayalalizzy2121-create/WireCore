@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -20,26 +22,44 @@ public final class CsvExporter {
 
     public static File exportWithDialog(Window owner, String defaultFileName, List<String> headers, List<List<String>> rows)
             throws IOException {
+        if (rows == null || rows.isEmpty()) {
+            return null;
+        }
+        String normalizedName = (defaultFileName == null || defaultFileName.isBlank())
+                ? "reporte.csv"
+                : defaultFileName.trim();
+        if (!normalizedName.toLowerCase().endsWith(".csv")) {
+            normalizedName += ".csv";
+        }
+
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Exportar reporte a CSV");
-        chooser.setInitialFileName(defaultFileName);
+        chooser.setInitialFileName(normalizedName);
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivo CSV (*.csv)", "*.csv"));
         File file = chooser.showSaveDialog(owner);
         if (file == null) {
             return null;
         }
 
-        try (BufferedWriter writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
+        Path targetPath = file.toPath();
+        if (!targetPath.getFileName().toString().toLowerCase().endsWith(".csv")) {
+            targetPath = targetPath.resolveSibling(targetPath.getFileName() + ".csv");
+        }
+
+        List<String> safeHeaders = headers == null ? Collections.emptyList() : headers;
+        try (BufferedWriter writer = Files.newBufferedWriter(targetPath, StandardCharsets.UTF_8)) {
             // BOM UTF-8 para evitar problemas de tildes/ñ en Excel
             writer.write('\uFEFF');
-            writer.write(formatRow(headers));
-            writer.newLine();
+            if (!safeHeaders.isEmpty()) {
+                writer.write(formatRow(safeHeaders));
+                writer.newLine();
+            }
             for (List<String> row : rows) {
-                writer.write(formatRow(row));
+                writer.write(formatRow(row == null ? Collections.emptyList() : row));
                 writer.newLine();
             }
         }
-        return file;
+        return targetPath.toFile();
     }
 
     private static String formatRow(List<String> cells) {
@@ -57,8 +77,17 @@ public final class CsvExporter {
         if (value == null) {
             return "";
         }
-        boolean needsQuotes = value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r");
-        String escaped = value.replace("\"", "\"\"");
+        String safe = value;
+        if (!safe.isEmpty()) {
+            char first = safe.charAt(0);
+            boolean isFormulaPrefix = first == '=' || first == '@' || first == '\t' || first == '\r'
+                    || ((first == '+' || first == '-') && !safe.matches("^[+-]?\\d+(\\.\\d+)?$"));
+            if (isFormulaPrefix) {
+                safe = "'" + safe;
+            }
+        }
+        boolean needsQuotes = safe.contains(",") || safe.contains("\"") || safe.contains("\n") || safe.contains("\r");
+        String escaped = safe.replace("\"", "\"\"");
         return needsQuotes ? "\"" + escaped + "\"" : escaped;
     }
 }

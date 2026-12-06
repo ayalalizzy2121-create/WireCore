@@ -91,6 +91,7 @@ public final class UiUtil {
     private static VBox toastContainer;
     private static Image sunNavyCache;
     private static Image sunGoldCache;
+    private static List<Image> windowIconsCache;
 
     private UiUtil() {
     }
@@ -263,14 +264,82 @@ public final class UiUtil {
     }
 
     public static Optional<Image> createWireCoreWindowIcon() {
-        try {
-            StackPane logo = createWireCoreLogo(64, false);
-            SnapshotParameters params = new SnapshotParameters();
-            params.setFill(Color.TRANSPARENT);
-            return Optional.of(logo.snapshot(params, null));
-        } catch (Exception ex) {
+        List<Image> icons = getWireCoreWindowIcons();
+        if (icons.isEmpty()) {
             return Optional.empty();
         }
+        return Optional.of(icons.size() >= 3 ? icons.get(2) : icons.get(icons.size() - 1));
+    }
+
+    private static List<Image> getWireCoreWindowIcons() {
+        if (windowIconsCache != null && !windowIconsCache.isEmpty()) {
+            return windowIconsCache;
+        }
+        String[] paths = {
+                "/images/wirecore_icon_16.png",
+                "/images/wirecore_icon_32.png",
+                "/images/wirecore_icon_64.png",
+                "/images/wirecore_icon_128.png"
+        };
+        List<Image> loaded = new java.util.ArrayList<>();
+        for (String path : paths) {
+            try (InputStream is = UiUtil.class.getResourceAsStream(path)) {
+                if (is != null) {
+                    Image img = new Image(is);
+                    if (!img.isError() && img.getWidth() > 0) {
+                        loaded.add(img);
+                    }
+                }
+            } catch (Exception ignored) {
+                // Continúa cargando los demás tamaños disponibles
+            }
+        }
+        if (!loaded.isEmpty()) {
+            windowIconsCache = List.copyOf(loaded);
+            return windowIconsCache;
+        }
+        return List.of();
+    }
+
+    public static void applyWindowIcon(Stage stage) {
+        if (stage == null) {
+            return;
+        }
+        List<Image> icons = getWireCoreWindowIcons();
+        if (!icons.isEmpty()) {
+            stage.getIcons().setAll(icons);
+        }
+    }
+
+    public static void applyWindowIcon(Dialog<?> dialog) {
+        if (dialog == null || dialog.getDialogPane() == null) {
+            return;
+        }
+        if (dialog.getOwner() instanceof Stage ownerStage) {
+            if (ownerStage.getIcons().isEmpty()) {
+                applyWindowIcon(ownerStage);
+            }
+            return;
+        }
+        DialogPane pane = dialog.getDialogPane();
+        if (pane.getScene() != null && pane.getScene().getWindow() instanceof Stage st) {
+            applyWindowIcon(st);
+            return;
+        }
+        pane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene == null) {
+                return;
+            }
+            if (newScene.getWindow() instanceof Stage st) {
+                applyWindowIcon(st);
+            } else {
+                newScene.windowProperty().addListener((wObs, oldWin, newWin) -> {
+                    if (newWin instanceof Stage st) {
+                        applyWindowIcon(st);
+                    }
+                });
+            }
+        });
     }
 
     public static Window resolveActiveOwnerWindow() {
@@ -292,6 +361,7 @@ public final class UiUtil {
             }
             dialog.initModality(Modality.APPLICATION_MODAL);
         }
+        applyWindowIcon(dialog);
         DialogPane pane = dialog.getDialogPane();
         applyStylesheet(pane);
         pane.getStyleClass().add("wire-dialog-pane");
@@ -317,6 +387,7 @@ public final class UiUtil {
             Node btnNode = pane.lookupButton(bt);
             if (btnNode instanceof Button btn) {
                 btn.getStyleClass().removeAll("button");
+                btn.setMinWidth(Region.USE_PREF_SIZE);
                 if (bt == primaryButton) {
                     btn.getStyleClass().add("btn-primary");
                 } else {
@@ -325,6 +396,46 @@ public final class UiUtil {
             }
         }
         enhanceInteractiveControls(pane);
+    }
+
+    public static void styleDangerButton(Dialog<?> dialog, ButtonType dangerType) {
+        if (dialog == null || dangerType == null) {
+            return;
+        }
+        Node node = dialog.getDialogPane().lookupButton(dangerType);
+        if (node instanceof Button btn) {
+            btn.getStyleClass().removeAll("button", "btn-primary", "btn-secondary", "btn-ghost", "btn-gold", "btn-danger", "btn-danger-solid");
+            btn.getStyleClass().add("btn-danger-solid");
+        }
+    }
+
+    public static void styleInlineButton(ButtonBase btn, String styleClass) {
+        if (btn == null || styleClass == null || styleClass.isBlank()) {
+            return;
+        }
+        btn.getStyleClass().removeAll("button", "btn-primary", "btn-secondary", "btn-ghost", "btn-gold", "btn-danger", "btn-danger-solid");
+        btn.getStyleClass().add(styleClass);
+    }
+
+    public static void applyEnumDisplay(ComboBox<String> combo) {
+        if (combo == null) {
+            return;
+        }
+        Callback<ListView<String>, ListCell<String>> factory = lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else if ("TODOS".equalsIgnoreCase(item)) {
+                    setText("Todos");
+                } else {
+                    setText(formatEnum(item));
+                }
+            }
+        };
+        combo.setCellFactory(factory);
+        combo.setButtonCell(factory.call(null));
     }
 
     private static final String INTERACTIVE_KEY = "wirecore.interactive";
@@ -664,7 +775,7 @@ public final class UiUtil {
         if (tf == null) return;
         tf.setTextFormatter(new TextFormatter<String>(change -> {
             String next = change.getControlNewText();
-            if (next.length() > maxLength || !next.matches("[\\p{L}\\s.']*")) {
+            if (next.length() > maxLength || !next.matches("[\\p{L}\\s.'-]*")) {
                 return null;
             }
             return change;
@@ -692,19 +803,15 @@ public final class UiUtil {
             spinner.focusedProperty().addListener((o, ov, focused) -> {
                 if (!focused) {
                     String txt = spinner.getEditor().getText();
-                    int val = safeInitial;
                     if (txt != null && !txt.isBlank()) {
                         try {
-                            val = Integer.parseInt(txt.trim());
+                            int val = Integer.parseInt(txt.trim());
+                            if (val >= min && val <= max) {
+                                spinner.getValueFactory().setValue(val);
+                            }
                         } catch (NumberFormatException ignored) {
-                            val = spinner.getValue() != null ? spinner.getValue() : safeInitial;
                         }
-                    } else if (spinner.getValue() != null) {
-                        val = spinner.getValue();
                     }
-                    int clamped = Math.max(min, Math.min(max, val));
-                    spinner.getValueFactory().setValue(clamped);
-                    spinner.getEditor().setText(String.valueOf(clamped));
                 }
             });
         }
@@ -1276,6 +1383,16 @@ public final class UiUtil {
             svg.getStyleClass().add(styleClass);
         }
         return svg;
+    }
+
+    public static StackPane createButtonIcon(String pathData, double scale, String styleClass) {
+        SVGPath svg = createSvgIcon(pathData, scale, styleClass);
+        StackPane box = new StackPane(new javafx.scene.Group(svg));
+        box.setMinSize(14, 14);
+        box.setPrefSize(14, 14);
+        box.setMaxSize(14, 14);
+        box.setMouseTransparent(true);
+        return box;
     }
 
     private static Image loadSunImage(boolean goldVariant) {

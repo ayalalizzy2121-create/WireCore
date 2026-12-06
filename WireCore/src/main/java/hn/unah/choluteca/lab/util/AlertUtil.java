@@ -9,6 +9,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -104,6 +105,7 @@ public final class AlertUtil {
         }
         dialog.initModality(Modality.APPLICATION_MODAL);
         dialog.setResizable(false);
+        UiUtil.applyWindowIcon(dialog);
 
         DialogPane pane = dialog.getDialogPane();
         UiUtil.applyStylesheet(pane);
@@ -131,10 +133,17 @@ public final class AlertUtil {
         Label lblDetail = new Label(detail == null ? "" : detail);
         lblDetail.getStyleClass().add("feedback-message");
         lblDetail.setWrapText(true);
-        lblDetail.setMaxWidth(365);
+        lblDetail.setMaxWidth(348);
         lblDetail.setMinHeight(Region.USE_PREF_SIZE);
 
-        VBox textBox = new VBox(6, lblHeadline, lblDetail);
+        ScrollPane detailScroll = new ScrollPane(lblDetail);
+        detailScroll.setFitToWidth(true);
+        detailScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        detailScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        detailScroll.setMaxHeight(260);
+        detailScroll.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
+
+        VBox textBox = new VBox(6, lblHeadline, detailScroll);
         HBox.setHgrow(textBox, Priority.ALWAYS);
 
         HBox contentRow = new HBox(16, iconCircle, textBox);
@@ -150,6 +159,7 @@ public final class AlertUtil {
             Node btnNode = pane.lookupButton(bt);
             if (btnNode instanceof Button btn) {
                 btn.getStyleClass().removeAll("button");
+                btn.setMinWidth(Region.USE_PREF_SIZE);
                 btn.getStyleClass().add(bt == primaryButton ? "btn-primary" : "btn-secondary");
             }
         }

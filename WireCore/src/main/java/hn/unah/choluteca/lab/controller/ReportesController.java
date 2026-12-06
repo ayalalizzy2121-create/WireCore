@@ -29,12 +29,18 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -226,13 +232,74 @@ public class ReportesController {
 
     private static final String FILTRO_VIDA_RIESGO = "Solo en riesgo / taller / baja";
     private static final String FILTRO_VIDA_TODOS = "Todos los recursos";
+    private List<Recurso> disponibilidadBase = new ArrayList<>();
 
     @FXML
     public void initialize() {
+        configurarIconosEsteticos();
         cargarFiltros();
         configurarTablas();
         configurarListeners();
         cargarTodoReportes();
+    }
+
+    private void configurarIconosEsteticos() {
+        String[] tabIconPaths = {
+                "M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z",
+                "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+                "M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm0 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V19z",
+                "M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+                "M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z",
+                "M14 10H2v2h12v-2zm0-4H2v2h12V6zM2 16h8v-2H2v2zm19.5-4.5L23 13l-6.99 7-4.51-4.5L13 14l3.01 3 5.49-5.5z",
+                "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
+        };
+        List<Tab> tabs = rootTabPane.getTabs();
+        for (int i = 0; i < tabs.size(); i++) {
+            Tab tab = tabs.get(i);
+            if (i < tabIconPaths.length && tab.getGraphic() == null) {
+                tab.setGraphic(UiUtil.createButtonIcon(tabIconPaths[i], 0.56, "tab-icon"));
+            }
+            decorarBotonesReportes(tab.getContent());
+        }
+    }
+
+    private void decorarBotonesReportes(Node node) {
+        if (node == null) {
+            return;
+        }
+        if (node instanceof Button btn) {
+            if (btn.getGraphic() == null) {
+                String texto = btn.getText() == null ? "" : btn.getText().trim();
+                String iconPath = switch (texto) {
+                    case "Imprimir" -> "M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z";
+                    case "Guardar PDF" -> "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm-2 16l-4-4h2.5v-3h3v3H16l-4 4zm1-9V3.5L18.5 9H13z";
+                    case "Exportar CSV" -> "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-2h2v2zm0-4H7v-2h2v2zm0-4H7V7h2v2zm8 8h-6v-2h6v2zm0-4h-6v-2h6v2zm0-4h-6V7h6v2z";
+                    case "Actualizar Métricas", "Actualizar" -> "M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z";
+                    case "Registrar Levantamiento" -> "M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z";
+                    default -> null;
+                };
+                if (iconPath != null) {
+                    btn.setGraphic(UiUtil.createButtonIcon(iconPath, 0.58, "btn-icon"));
+                    btn.setGraphicTextGap(6);
+                }
+            }
+            return;
+        }
+        if (node instanceof SplitPane sp) {
+            for (Node item : sp.getItems()) {
+                decorarBotonesReportes(item);
+            }
+            return;
+        }
+        if (node instanceof ScrollPane scr) {
+            decorarBotonesReportes(scr.getContent());
+            return;
+        }
+        if (node instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                decorarBotonesReportes(child);
+            }
+        }
     }
 
     @FXML
@@ -250,25 +317,29 @@ public class ReportesController {
     private void cargarFiltros() {
         cmbAudEstado.setItems(FXCollections.observableArrayList(
                 "TODOS", "DISPONIBLE", "PRESTADO", "EN_REPARACION", "DADO_DE_BAJA"));
+        UiUtil.applyEnumDisplay(cmbAudEstado);
         cmbAudEstado.setValue("TODOS");
 
         cmbHistPrestEstado.setItems(FXCollections.observableArrayList(
                 "TODOS", "ACTIVO", "VENCIDO", "DEVUELTO", "DEVUELTO_CON_INCIDENCIA", "CANCELADO"));
+        UiUtil.applyEnumDisplay(cmbHistPrestEstado);
         cmbHistPrestEstado.setValue("TODOS");
 
         cmbIncReporteEstado.setItems(FXCollections.observableArrayList(
                 "TODOS", "ABIERTA", "EN_SEGUIMIENTO", "RESUELTA"));
+        UiUtil.applyEnumDisplay(cmbIncReporteEstado);
         cmbIncReporteEstado.setValue("TODOS");
 
         cmbVidaFiltro.setItems(FXCollections.observableArrayList(
                 FILTRO_VIDA_RIESGO, FILTRO_VIDA_TODOS));
         cmbVidaFiltro.setValue(FILTRO_VIDA_RIESGO);
 
+        CategoriaRecurso todasCat = new CategoriaRecurso(0, "Todas las categorías");
+        cmbDispCategoria.getItems().clear();
+        cmbDispCategoria.getItems().add(todasCat);
+        cmbDispCategoria.setValue(todasCat);
         try {
-            CategoriaRecurso todasCat = new CategoriaRecurso(0, "Todas las categorías");
-            cmbDispCategoria.getItems().add(todasCat);
             cmbDispCategoria.getItems().addAll(catalogoDAO.listarCategorias());
-            cmbDispCategoria.setValue(todasCat);
         } catch (SQLException ex) {
             AlertUtil.error("Error", "No se pudieron cargar las categorías: " + ex.getMessage());
         }
@@ -276,7 +347,7 @@ public class ReportesController {
 
     private void configurarListeners() {
         cmbDispCategoria.valueProperty().addListener((o, ov, nv) -> cargarDisponibilidad());
-        txtDispBuscar.textProperty().addListener((o, ov, nv) -> cargarDisponibilidad());
+        txtDispBuscar.textProperty().addListener((o, ov, nv) -> filtrarDisponibilidadEnMemoria());
         chkSoloVencidos.selectedProperty().addListener((o, ov, nv) -> cargarQuienTiene());
         cmbHistPrestEstado.valueProperty().addListener((o, ov, nv) -> cargarHistorialPrestamos());
         cmbIncReporteEstado.valueProperty().addListener((o, ov, nv) -> cargarIncidenciasReporte());
@@ -414,12 +485,13 @@ public class ReportesController {
 
     private void cargarResumenYEstadisticas() {
         try {
-            List<Recurso> todosRecursos = recursoDAO.listar("", 0, 0, "TODOS", false);
-            List<Prestamo> todosPrestamos = prestamoDAO.listar("", "TODOS", 0);
+            int idCustodioFiltro = SessionManager.getCustodioFilterId();
+            List<Recurso> todosRecursos = recursoDAO.listar("", 0, idCustodioFiltro, "TODOS", false);
+            List<Prestamo> todosPrestamos = prestamoDAO.listar("", "TODOS", idCustodioFiltro);
             List<UsuarioSolicitante> todosEstudiantes = usuarioDAO.listar("", "ESTUDIANTE", false);
-            List<Incidencia> todasIncidencias = incidenciaDAO.listar("TODOS", "TODOS", 0);
+            List<Incidencia> todasIncidencias = incidenciaDAO.listar("TODOS", "TODOS", idCustodioFiltro);
             List<Carrera> carreras = catalogoDAO.listarCarreras();
-            List<ReporteAuditoriaItem> inventarioAud = reporteDAO.auditoriaInventario(0, "TODOS");
+            List<ReporteAuditoriaItem> inventarioAud = reporteDAO.auditoriaInventario(idCustodioFiltro, "TODOS");
 
             // 1. KPI Disponibilidad real en unidades
             int dispUnid = 0;
@@ -438,7 +510,7 @@ public class ReportesController {
 
             // 2. KPI Cumplimiento + Top Equipos
             int prestamosValidos = 0;
-            int prestamosVencidos = 0;
+            int prestamosConRetraso = 0;
             Map<Integer, Integer> vecesPorRec = new HashMap<>();
             Map<Integer, Integer> unidPorRec = new HashMap<>();
 
@@ -447,8 +519,12 @@ public class ReportesController {
                     continue;
                 }
                 prestamosValidos++;
-                if ("VENCIDO".equals(p.getEstadoPrestamo())) {
-                    prestamosVencidos++;
+                boolean fueraTiempo = "VENCIDO".equals(p.getEstadoPrestamo())
+                        || (p.getFechaHoraDevolucionReal() != null
+                        && p.getFechaHoraLimite() != null
+                        && p.getFechaHoraDevolucionReal().isAfter(p.getFechaHoraLimite()));
+                if (fueraTiempo) {
+                    prestamosConRetraso++;
                 }
                 for (DetallePrestamo det : prestamoDAO.listarDetalle(p.getIdPrestamo())) {
                     vecesPorRec.merge(det.getIdRecurso(), 1, Integer::sum);
@@ -456,10 +532,10 @@ public class ReportesController {
                 }
             }
             int pctCumpl = prestamosValidos > 0
-                    ? (int) Math.round(((prestamosValidos - prestamosVencidos) * 100.0) / prestamosValidos)
+                    ? (int) Math.round(((prestamosValidos - prestamosConRetraso) * 100.0) / prestamosValidos)
                     : 100;
             lblKpiCumplValor.setText(pctCumpl + "%");
-            lblKpiCumplSub.setText(prestamosValidos + " préstamo(s) · " + prestamosVencidos + " vencido(s)");
+            lblKpiCumplSub.setText(prestamosValidos + " préstamo(s) · " + prestamosConRetraso + " vencido(s) o con retraso");
 
             List<TopEquipoRow> topList = new ArrayList<>();
             for (Map.Entry<Integer, Integer> e : vecesPorRec.entrySet()) {
@@ -544,29 +620,36 @@ public class ReportesController {
     private void cargarDisponibilidad() {
         try {
             int idCat = cmbDispCategoria.getValue() != null ? cmbDispCategoria.getValue().getIdCategoria() : 0;
-            String q = ValidationUtil.safeTrim(txtDispBuscar.getText()).toLowerCase();
-            List<Recurso> base = reporteDAO.disponibilidadPorCustodio(idCat, 0);
-            List<Recurso> filtrados = q.isEmpty()
-                    ? base
-                    : base.stream()
-                    .filter(r -> containsIgnoreCase(r.getNumeroInventario(), q)
-                            || containsIgnoreCase(r.getNombre(), q)
-                            || containsIgnoreCase(r.getUbicacion(), q)
-                            || containsIgnoreCase(r.getCategoriaNombre(), q))
-                    .toList();
-            tblDisponibilidad.setItems(FXCollections.observableArrayList(filtrados));
-            int disp = filtrados.stream().mapToInt(Recurso::getCantidadDisponible).sum();
-            int tot = filtrados.stream().mapToInt(Recurso::getCantidadTotal).sum();
-            lblDispResumen.setText(filtrados.size() + " equipo(s) · " + disp + "/" + tot + " und. disponibles");
+            disponibilidadBase = reporteDAO.disponibilidadPorCustodio(idCat, SessionManager.getCustodioFilterId());
+            filtrarDisponibilidadEnMemoria();
         } catch (SQLException ex) {
             AlertUtil.error("Error", ex.getMessage());
         }
     }
 
+    private void filtrarDisponibilidadEnMemoria() {
+        String q = ValidationUtil.safeTrim(txtDispBuscar.getText());
+        List<Recurso> filtrados = q.isEmpty()
+                ? disponibilidadBase
+                : disponibilidadBase.stream()
+                .filter(r -> UiUtil.matchesSearchTokens(q,
+                        r.getNumeroInventario(),
+                        r.getNombre(),
+                        r.getUbicacion(),
+                        r.getCategoriaNombre(),
+                        r.getCustodioArea()))
+                .toList();
+        tblDisponibilidad.setItems(FXCollections.observableArrayList(filtrados));
+        int disp = filtrados.stream().mapToInt(Recurso::getCantidadDisponible).sum();
+        int tot = filtrados.stream().mapToInt(Recurso::getCantidadTotal).sum();
+        lblDispResumen.setText(filtrados.size() + " equipo(s) · " + disp + "/" + tot + " und. disponibles");
+    }
+
     @FXML
     private void cargarQuienTiene() {
         try {
-            List<ReportePrestamoActivo> lista = reporteDAO.prestamosActivosQuienTiene(chkSoloVencidos.isSelected(), 0);
+            List<ReportePrestamoActivo> lista = reporteDAO.prestamosActivosQuienTiene(
+                    chkSoloVencidos.isSelected(), SessionManager.getCustodioFilterId());
             tblQuienTiene.setItems(FXCollections.observableArrayList(lista));
             long venc = lista.stream().filter(ReportePrestamoActivo::isEstaVencido).count();
             lblQtResumen.setText(lista.size() + " asignación(es) · " + venc + " vencida(s)");
@@ -579,7 +662,7 @@ public class ReportesController {
     private void cargarHistorialPrestamos() {
         try {
             String estado = cmbHistPrestEstado.getValue() == null ? "TODOS" : cmbHistPrestEstado.getValue();
-            List<Prestamo> lista = prestamoDAO.listar("", estado, 0);
+            List<Prestamo> lista = prestamoDAO.listar("", estado, SessionManager.getCustodioFilterId());
             tblHistPrestamos.setItems(FXCollections.observableArrayList(lista));
             lblHistPrestResumen.setText(lista.size() + " préstamo(s)");
         } catch (SQLException ex) {
@@ -591,7 +674,7 @@ public class ReportesController {
     private void cargarIncidenciasReporte() {
         try {
             String estado = cmbIncReporteEstado.getValue() == null ? "TODOS" : cmbIncReporteEstado.getValue();
-            List<Incidencia> lista = incidenciaDAO.listar(estado, "TODOS", 0);
+            List<Incidencia> lista = incidenciaDAO.listar(estado, "TODOS", SessionManager.getCustodioFilterId());
             tblIncReporte.setItems(FXCollections.observableArrayList(lista));
             BigDecimal total = lista.stream()
                     .map(Incidencia::getMontoEstimado)
@@ -607,7 +690,8 @@ public class ReportesController {
     @FXML
     private void cargarVidaUtil() {
         try {
-            List<VidaUtilRow> todas = construirFilasVidaUtil(reporteDAO.auditoriaInventario(0, "TODOS"));
+            List<VidaUtilRow> todas = construirFilasVidaUtil(
+                    reporteDAO.auditoriaInventario(SessionManager.getCustodioFilterId(), "TODOS"));
             boolean soloRiesgo = !FILTRO_VIDA_TODOS.equals(cmbVidaFiltro.getValue());
             List<VidaUtilRow> visibles = soloRiesgo
                     ? todas.stream().filter(v -> !"EN_ORDEN".equals(v.prioridad())).toList()
@@ -673,7 +757,7 @@ public class ReportesController {
     private void cargarAuditoria() {
         try {
             tblAuditoria.setItems(FXCollections.observableArrayList(
-                    reporteDAO.auditoriaInventario(0, cmbAudEstado.getValue())));
+                    reporteDAO.auditoriaInventario(SessionManager.getCustodioFilterId(), cmbAudEstado.getValue())));
         } catch (SQLException ex) {
             AlertUtil.error("Error", ex.getMessage());
         }
@@ -730,7 +814,7 @@ public class ReportesController {
         dialog.getDialogPane().setContent(box);
 
         UiUtil.styleDialog(dialog, "Registrar Levantamiento de Auditoría",
-                "Genera un acta de verificación física completa en la base de datos", btnRegistrar);
+                "Genera un acta oficial de verificación física del inventario", btnRegistrar);
 
         UiUtil.installAutoClearError(txtAuditor, txtComision);
         UiUtil.attachValidation(dialog, btnRegistrar, () -> {
@@ -986,6 +1070,10 @@ public class ReportesController {
 
     private void imprimirReporte(String baseName, String titulo, String subtitulo,
                                  List<String> headers, List<List<String>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            UiUtil.showToast("No hay registros para imprimir con el filtro actual.", UiUtil.ToastType.INFO);
+            return;
+        }
         try {
             String html = htmlService.renderReporteTabla(titulo, subtitulo, headers, rows);
             htmlService.imprimirDocumento(baseName, html);
@@ -997,21 +1085,37 @@ public class ReportesController {
 
     private void guardarReportePdf(String baseName, String titulo, String subtitulo,
                                    List<String> headers, List<List<String>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            UiUtil.showToast("No hay registros para exportar a PDF con el filtro actual.", UiUtil.ToastType.INFO);
+            return;
+        }
         try {
             String html = htmlService.renderReporteTabla(titulo, subtitulo, headers, rows);
-            Optional<Path> pdfOpt = htmlService.guardarComoPdfConDialogo(
-                    rootTabPane.getScene().getWindow(), baseName + ".pdf", html);
-            if (pdfOpt.isPresent()) {
-                Path pdf = pdfOpt.get();
-                UiUtil.showToast("PDF guardado: " + pdf.getFileName(), UiUtil.ToastType.SUCCESS);
-                htmlService.abrirArchivo(pdf);
-            }
+            htmlService.guardarComoPdfAsync(
+                    rootTabPane.getScene().getWindow(),
+                    baseName + ".pdf",
+                    html,
+                    pdf -> {
+                        UiUtil.showToast("PDF guardado: " + pdf.getFileName(), UiUtil.ToastType.SUCCESS);
+                        try {
+                            htmlService.abrirArchivo(pdf);
+                        } catch (IOException openEx) {
+                            UiUtil.showToast("PDF guardado, pero no se pudo abrir automáticamente: " + openEx.getMessage(),
+                                    UiUtil.ToastType.WARNING);
+                        }
+                    },
+                    err -> AlertUtil.error("Error al guardar PDF", err)
+            );
         } catch (IOException ex) {
             AlertUtil.error("Error al guardar PDF", ex.getMessage());
         }
     }
 
     private void exportarCsv(String defaultName, List<String> headers, List<List<String>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            UiUtil.showToast("No hay registros para exportar a CSV con el filtro actual.", UiUtil.ToastType.INFO);
+            return;
+        }
         try {
             File f = CsvExporter.exportWithDialog(rootTabPane.getScene().getWindow(), defaultName, headers, rows);
             if (f != null) {
@@ -1022,10 +1126,6 @@ public class ReportesController {
         }
     }
 
-    private static boolean containsIgnoreCase(String value, String termLower) {
-        return value != null && value.toLowerCase().contains(termLower);
-    }
-
     private static String formatUsoVida(Integer uso, Integer vida) {
         String u = uso == null ? "—" : uso + "m";
         String v = vida == null ? "—" : vida + "m";
@@ -1033,10 +1133,13 @@ public class ReportesController {
     }
 
     private static String formatRetraso(ReportePrestamoActivo it) {
-        if (!it.isEstaVencido() || it.getMinutosRetraso() <= 0) {
+        if (!it.isEstaVencido()) {
             return "Al día";
         }
         long mins = it.getMinutosRetraso();
+        if (mins <= 0) {
+            return "< 1 min";
+        }
         if (mins < 60) {
             return mins + " min";
         }

@@ -50,6 +50,7 @@ public class IncidenciasController {
 
     @FXML private ComboBox<String> cmbEstadoFiltro;
     @FXML private ComboBox<String> cmbTipoFiltro;
+    @FXML private Button btnLimpiar;
     @FXML private Button btnVerEvidencia;
     @FXML private Button btnNotificarCorreo;
     @FXML private Button btnNuevaIncidencia;
@@ -73,26 +74,79 @@ public class IncidenciasController {
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
     private final NotificacionService notificacionService = new NotificacionService();
     private final ImagenRecursoService imagenService = new ImagenRecursoService();
+    private boolean suprimiendoFiltros = false;
 
     @FXML
     public void initialize() {
         cmbEstadoFiltro.setItems(FXCollections.observableArrayList("TODOS", "ABIERTA", "EN_SEGUIMIENTO", "RESUELTA"));
+        UiUtil.applyEnumDisplay(cmbEstadoFiltro);
         cmbEstadoFiltro.setValue("TODOS");
 
         cmbTipoFiltro.setItems(FXCollections.observableArrayList(
                 "TODOS", "RETRASO_DEVOLUCION", "DANO_FISICO", "FALLA_DESGASTE", "EXTRAVIO_PERDIDA"));
+        UiUtil.applyEnumDisplay(cmbTipoFiltro);
         cmbTipoFiltro.setValue("TODOS");
 
         boolean puedeOperar = SessionManager.canOperateLoansAndInventory();
         btnNuevaIncidencia.setDisable(!puedeOperar);
-        btnResolverIncidencia.setDisable(!puedeOperar);
+        btnResolverIncidencia.setDisable(true);
+        btnNotificarCorreo.setDisable(true);
+        btnVerEvidencia.setDisable(true);
+        configurarIconosAcciones();
 
         configurarTabla();
 
-        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> cargarIncidencias());
-        cmbTipoFiltro.valueProperty().addListener((o, ov, nv) -> cargarIncidencias());
+        tblIncidencias.getSelectionModel().selectedItemProperty()
+                .addListener((o, ov, sel) -> actualizarEstadoBotones(sel, puedeOperar));
+        cmbEstadoFiltro.valueProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) {
+                cargarIncidencias();
+            }
+        });
+        cmbTipoFiltro.valueProperty().addListener((o, ov, nv) -> {
+            if (!suprimiendoFiltros) {
+                cargarIncidencias();
+            }
+        });
 
         cargarIncidencias();
+    }
+
+    private void configurarIconosAcciones() {
+        btnLimpiar.setGraphic(UiUtil.createButtonIcon(
+                "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z",
+                0.56, "btn-icon"));
+        btnLimpiar.setGraphicTextGap(6);
+
+        btnNuevaIncidencia.setGraphic(UiUtil.createButtonIcon(
+                "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+                0.58, "btn-icon"));
+        btnNuevaIncidencia.setGraphicTextGap(7);
+
+        btnResolverIncidencia.setGraphic(UiUtil.createButtonIcon(
+                "M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z",
+                0.60, "btn-icon"));
+        btnResolverIncidencia.setGraphicTextGap(7);
+
+        btnVerEvidencia.setGraphic(UiUtil.createButtonIcon(
+                "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+                0.60, "btn-icon"));
+        btnVerEvidencia.setGraphicTextGap(7);
+
+        btnNotificarCorreo.setGraphic(UiUtil.createButtonIcon(
+                "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
+                0.60, "btn-icon"));
+        btnNotificarCorreo.setGraphicTextGap(7);
+    }
+
+    private void actualizarEstadoBotones(Incidencia sel, boolean puedeOperar) {
+        btnVerEvidencia.setDisable(sel == null);
+        btnResolverIncidencia.setDisable(!puedeOperar || sel == null);
+        boolean puedeNotificar = puedeOperar
+                && sel != null
+                && sel.getIdResponsableUsuario() != null
+                && !ValidationUtil.isBlank(sel.getResponsableCorreo());
+        btnNotificarCorreo.setDisable(!puedeNotificar);
     }
 
     private void configurarTabla() {
@@ -138,13 +192,20 @@ public class IncidenciasController {
 
     @FXML
     private void handleLimpiar() {
-        cmbEstadoFiltro.setValue("TODOS");
-        cmbTipoFiltro.setValue("TODOS");
+        suprimiendoFiltros = true;
+        try {
+            cmbEstadoFiltro.setValue("TODOS");
+            cmbTipoFiltro.setValue("TODOS");
+        } finally {
+            suprimiendoFiltros = false;
+        }
         cargarIncidencias();
     }
 
     @FXML
     private void cargarIncidencias() {
+        Incidencia prevSel = tblIncidencias.getSelectionModel().getSelectedItem();
+        Integer prevId = prevSel != null ? prevSel.getIdIncidencia() : null;
         try {
             List<Incidencia> list = incidenciaDAO.listar(
                     cmbEstadoFiltro.getValue(),
@@ -152,7 +213,19 @@ public class IncidenciasController {
                     SessionManager.getCustodioFilterId()
             );
             tblIncidencias.setItems(FXCollections.observableArrayList(list));
+            if (prevId != null) {
+                list.stream()
+                        .filter(i -> i.getIdIncidencia() == prevId)
+                        .findFirst()
+                        .ifPresentOrElse(
+                                i -> tblIncidencias.getSelectionModel().select(i),
+                                () -> tblIncidencias.getSelectionModel().clearSelection());
+            } else {
+                tblIncidencias.getSelectionModel().clearSelection();
+            }
             lblResumenIncidencias.setText(list.size() + " incidencia(s)");
+            actualizarEstadoBotones(tblIncidencias.getSelectionModel().getSelectedItem(),
+                    SessionManager.canOperateLoansAndInventory());
         } catch (SQLException ex) {
             AlertUtil.error("Error de consulta", "No se pudieron cargar las incidencias: " + ex.getMessage());
         }
@@ -192,17 +265,21 @@ public class IncidenciasController {
 
         ComboBox<String> cmbTipo = new ComboBox<>(FXCollections.observableArrayList(
                 "FALLA_DESGASTE", "DANO_FISICO", "EXTRAVIO_PERDIDA", "RETRASO_DEVOLUCION"));
+        UiUtil.applyEnumDisplay(cmbTipo);
         cmbTipo.setMaxWidth(Double.MAX_VALUE);
         cmbTipo.setValue("FALLA_DESGASTE");
         ComboBox<String> cmbSev = new ComboBox<>(FXCollections.observableArrayList("LEVE", "MODERADA", "GRAVE"));
+        UiUtil.applyEnumDisplay(cmbSev);
         cmbSev.setMaxWidth(Double.MAX_VALUE);
         cmbSev.setValue("MODERADA");
         ComboBox<String> cmbAccion = new ComboBox<>(FXCollections.observableArrayList(
                 "NINGUNA", "ENVIAR_REPARACION", "DAR_DE_BAJA"));
+        UiUtil.applyEnumDisplay(cmbAccion);
         cmbAccion.setMaxWidth(Double.MAX_VALUE);
         cmbAccion.setValue("ENVIAR_REPARACION");
         ComboBox<String> cmbResol = new ComboBox<>(FXCollections.observableArrayList(
                 "REPARACION_INTERNA", "REPOSICION", "PAGO", "NINGUNA"));
+        UiUtil.applyEnumDisplay(cmbResol);
         cmbResol.setMaxWidth(Double.MAX_VALUE);
         cmbResol.setValue("REPARACION_INTERNA");
         TextField txtMonto = new TextField();
@@ -238,7 +315,26 @@ public class IncidenciasController {
         grid.add(evidencePicker.container(), 0, 7, 2, 1);
 
         CheckBox chkNotificar = new CheckBox("Notificar por correo al responsable (si aplica)");
-        chkNotificar.setSelected(true);
+        chkNotificar.setSelected(false);
+        chkNotificar.setDisable(true);
+        Runnable syncNotificar = () -> {
+            UsuarioSolicitante resp = cmbResp.getValue();
+            boolean tieneCorreo = !chkSinResponsable.isSelected()
+                    && resp != null
+                    && !ValidationUtil.isBlank(resp.getCorreo());
+            chkNotificar.setDisable(!tieneCorreo);
+            if (!tieneCorreo) {
+                chkNotificar.setSelected(false);
+            } else if (!chkNotificar.isSelected() && chkNotificar.isDisabled()) {
+                chkNotificar.setSelected(true);
+            }
+        };
+        chkSinResponsable.selectedProperty().addListener((o, ov, nv) -> syncNotificar.run());
+        cmbResp.valueProperty().addListener((o, ov, nv) -> {
+            boolean hab = !chkSinResponsable.isSelected() && nv != null && !ValidationUtil.isBlank(nv.getCorreo());
+            chkNotificar.setDisable(!hab);
+            chkNotificar.setSelected(hab);
+        });
         grid.add(chkNotificar, 0, 8, 2, 1);
 
         Label lblErr = UiUtil.createInlineErrorLabel();
@@ -280,6 +376,7 @@ public class IncidenciasController {
 
         Optional<ButtonType> res = dialog.showAndWait();
         if (res.isPresent() && res.get() == btnGuardar) {
+            String rutaEvGuardada = null;
             try {
                 BigDecimal monto = ValidationUtil.parseOptionalNonNegativeDecimal(txtMonto.getText());
                 Integer idResp = (!chkSinResponsable.isSelected() && cmbResp.getValue() != null)
@@ -289,9 +386,9 @@ public class IncidenciasController {
                 File archivoEv = evidencePicker.getSelectedFile();
                 if (archivoEv != null) {
                     try {
-                        String rutaEv = imagenService.guardarEvidenciaLocal(
+                        rutaEvGuardada = imagenService.guardarEvidenciaLocal(
                                 archivoEv, cmbRecurso.getValue().getNumeroInventario());
-                        descFinal = imagenService.adjuntarRutaEvidencia(descFinal, rutaEv);
+                        descFinal = imagenService.adjuntarRutaEvidencia(descFinal, rutaEvGuardada);
                     } catch (IOException ioEx) {
                         AlertUtil.error("Error al guardar evidencia", ioEx.getMessage());
                         return;
@@ -316,12 +413,18 @@ public class IncidenciasController {
                                 + "\nTipo: " + UiUtil.formatEnum(cmbTipo.getValue())
                                 + " · Severidad: " + UiUtil.formatEnum(cmbSev.getValue()) + ".");
                 if (chkNotificar.isSelected() && idResp != null) {
-                    incidenciaDAO.listar("TODOS", "TODOS", SessionManager.getCustodioFilterId()).stream()
-                            .filter(i -> i.getIdIncidencia() == idNueva)
-                            .findFirst()
-                            .ifPresent(this::enviarNotificacionIncidencia);
+                    try {
+                        incidenciaDAO.listar("TODOS", "TODOS", SessionManager.getCustodioFilterId()).stream()
+                                .filter(i -> i.getIdIncidencia() == idNueva)
+                                .findFirst()
+                                .ifPresent(this::enviarNotificacionIncidencia);
+                    } catch (SQLException notifEx) {
+                        UiUtil.showToast("Incidencia registrada, pero no se pudo preparar el correo: " + notifEx.getMessage(),
+                                UiUtil.ToastType.WARNING);
+                    }
                 }
             } catch (SQLException ex) {
+                imagenService.eliminarArchivoSilencioso(rutaEvGuardada);
                 AlertUtil.error("Error", ex.getMessage());
             }
         }
@@ -358,9 +461,22 @@ public class IncidenciasController {
 
     @FXML
     private void handleNotificarCorreo() {
+        if (!SessionManager.canOperateLoansAndInventory()) {
+            return;
+        }
         Incidencia sel = tblIncidencias.getSelectionModel().getSelectedItem();
         if (sel == null) {
             AlertUtil.warning("Selección requerida", "Seleccione una incidencia de la tabla para notificar por correo.");
+            return;
+        }
+        if (sel.getIdResponsableUsuario() == null) {
+            AlertUtil.warning("Sin responsable individual",
+                    "Esta incidencia corresponde a uso o desgaste interno sin estudiante responsable asignado.");
+            return;
+        }
+        if (ValidationUtil.isBlank(sel.getResponsableCorreo())) {
+            AlertUtil.warning("Correo no registrado",
+                    "El estudiante responsable no tiene un correo electrónico registrado.");
             return;
         }
         enviarNotificacionIncidencia(sel);
@@ -374,7 +490,9 @@ public class IncidenciasController {
                 if (!res.enviadoPorSmtp() && res.archivoVistaPrevia() != null) {
                     try {
                         notificacionService.getHtmlService().abrirEnNavegador(res.archivoVistaPrevia());
-                    } catch (IOException ignored) {
+                    } catch (IOException openEx) {
+                        UiUtil.showToast("Vista previa generada, pero no se pudo abrir automáticamente: " + openEx.getMessage(),
+                                UiUtil.ToastType.WARNING);
                     }
                 }
             } else {
@@ -403,11 +521,13 @@ public class IncidenciasController {
 
         ComboBox<String> cmbEstado = new ComboBox<>(FXCollections.observableArrayList(
                 "ABIERTA", "EN_SEGUIMIENTO", "RESUELTA"));
+        UiUtil.applyEnumDisplay(cmbEstado);
         cmbEstado.setMaxWidth(Double.MAX_VALUE);
         cmbEstado.setValue("RESUELTA");
 
         ComboBox<String> cmbResol = new ComboBox<>(FXCollections.observableArrayList(
                 "REPOSICION", "PAGO", "REPARACION_INTERNA", "NINGUNA"));
+        UiUtil.applyEnumDisplay(cmbResol);
         cmbResol.setMaxWidth(Double.MAX_VALUE);
         cmbResol.setValue(sel.getResolucionRequerida());
 
@@ -417,7 +537,16 @@ public class IncidenciasController {
         txtObs.setPromptText("Documente reposición, comprobante de pago o reparación realizada...");
         txtObs.setPrefRowCount(3);
         UiUtil.applyMaxLength(txtObs, 500);
-        CheckBox chkRestaurar = new CheckBox("Reincorporar recurso como DISPONIBLE (si estaba En reparación)");
+        CheckBox chkRestaurar = new CheckBox("Reincorporar recurso como Disponible (si estaba en reparación)");
+        Runnable syncRestaurar = () -> {
+            boolean esResuelta = "RESUELTA".equals(cmbEstado.getValue());
+            chkRestaurar.setDisable(!esResuelta);
+            if (!esResuelta) {
+                chkRestaurar.setSelected(false);
+            }
+        };
+        syncRestaurar.run();
+        cmbEstado.valueProperty().addListener((o, ov, nv) -> syncRestaurar.run());
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
@@ -452,7 +581,7 @@ public class IncidenciasController {
             HBox.setHgrow(lblEvDesc, Priority.ALWAYS);
 
             Button btnVerComp = new Button("Ver comparativa");
-            btnVerComp.getStyleClass().add("btn-ghost");
+            UiUtil.styleInlineButton(btnVerComp, "btn-ghost");
             btnVerComp.setOnAction(ev -> {
                 String rutaRef = null;
                 try {

@@ -189,7 +189,7 @@ BEGIN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Un estudiante debe tener una carrera universitaria asignada.';
     END IF;
-    IF TRIM(NEW.identificador_institucional) = '' OR TRIM(NEW.nombre_completo) = '' THEN
+    IF IFNULL(TRIM(NEW.identificador_institucional), '') = '' OR IFNULL(TRIM(NEW.nombre_completo), '') = '' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'El identificador institucional y nombre completo son obligatorios.';
     END IF;
@@ -205,7 +205,7 @@ BEGIN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Un estudiante debe tener una carrera universitaria asignada.';
     END IF;
-    IF TRIM(NEW.identificador_institucional) = '' OR TRIM(NEW.nombre_completo) = '' THEN
+    IF IFNULL(TRIM(NEW.identificador_institucional), '') = '' OR IFNULL(TRIM(NEW.nombre_completo), '') = '' THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'El identificador institucional y nombre completo son obligatorios.';
     END IF;

@@ -16,11 +16,11 @@ public final class DatabaseConfig {
     private static final String FILE_NAME = "db.properties";
     private static final Path EXTERNAL_PATH = Path.of(FILE_NAME);
 
-    private String host;
-    private String port;
-    private String database;
-    private String user;
-    private String password;
+    private volatile String host;
+    private volatile String port;
+    private volatile String database;
+    private volatile String user;
+    private volatile String password;
 
     private DatabaseConfig() {
         reload();
@@ -66,46 +66,64 @@ public final class DatabaseConfig {
 
     public synchronized void save(String host, String port, String database, String user, String password)
             throws IOException {
-        this.host = host.trim();
-        this.port = port.trim();
-        this.database = database.trim();
-        this.user = user.trim();
-        this.password = password != null ? password : "";
+        String cleanHost = host == null ? "localhost" : host.trim();
+        String cleanPort = port == null || port.isBlank() ? "3306" : port.trim();
+        String cleanDb = database == null ? "" : database.trim();
+        String cleanUser = user == null ? "" : user.trim();
+        String cleanPass = password != null ? password : "";
 
         Properties props = new Properties();
-        props.setProperty("db.host", this.host);
-        props.setProperty("db.port", this.port);
-        props.setProperty("db.name", this.database);
-        props.setProperty("db.user", this.user);
-        props.setProperty("db.password", this.password);
+        props.setProperty("db.host", cleanHost);
+        props.setProperty("db.port", cleanPort);
+        props.setProperty("db.name", cleanDb);
+        props.setProperty("db.user", cleanUser);
+        props.setProperty("db.password", cleanPass);
 
         try (OutputStream out = Files.newOutputStream(EXTERNAL_PATH)) {
             props.store(out, "Configuración de conexión MySQL - Laboratorio UNAH Choluteca");
         }
+
+        this.host = cleanHost;
+        this.port = cleanPort;
+        this.database = cleanDb;
+        this.user = cleanUser;
+        this.password = cleanPass;
     }
 
-    public String getJdbcUrl() {
-        return "jdbc:mysql://" + host + ":" + port + "/" + database
-                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Tegucigalpa&characterEncoding=UTF-8";
+    public synchronized String getJdbcUrl() {
+        String h = stripUrlUnsafe(host, "localhost");
+        String p = stripUrlUnsafe(port, "3306");
+        String d = stripUrlUnsafe(database, "lab_unah_choluteca");
+        return "jdbc:mysql://" + h + ":" + p + "/" + d
+                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Tegucigalpa"
+                + "&characterEncoding=UTF-8&connectTimeout=5000&socketTimeout=15000";
     }
 
-    public String getHost() {
+    private static String stripUrlUnsafe(String raw, String fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        String clean = raw.trim().replaceAll("[?&#/\\\\\\s]", "");
+        return clean.isEmpty() ? fallback : clean;
+    }
+
+    public synchronized String getHost() {
         return host;
     }
 
-    public String getPort() {
+    public synchronized String getPort() {
         return port;
     }
 
-    public String getDatabase() {
+    public synchronized String getDatabase() {
         return database;
     }
 
-    public String getUser() {
+    public synchronized String getUser() {
         return user;
     }
 
-    public String getPassword() {
+    public synchronized String getPassword() {
         return password;
     }
 }

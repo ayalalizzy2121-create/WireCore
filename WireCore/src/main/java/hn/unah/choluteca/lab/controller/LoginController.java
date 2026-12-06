@@ -9,6 +9,7 @@ import hn.unah.choluteca.lab.util.AlertUtil;
 import hn.unah.choluteca.lab.util.SessionManager;
 import hn.unah.choluteca.lab.util.UiUtil;
 import hn.unah.choluteca.lab.util.ValidationUtil;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -44,6 +45,7 @@ public class LoginController {
     @FXML private PasswordField txtPassword;
     @FXML private Label lblError;
     @FXML private Label lblEstadoBD;
+    @FXML private Button btnLogin;
     @FXML private Button btnConfigurarBD;
     @FXML private VBox boxCredencialesPrueba;
 
@@ -53,20 +55,35 @@ public class LoginController {
     public void initialize() {
         UiUtil.installSunWatermark(loginHeroContainer, true, Pos.BOTTOM_LEFT, 390, 0.22, 0, -2, 16);
         emblemHolder.getChildren().setAll(UiUtil.createWireCoreLogo(54, true));
+        btnLogin.setGraphic(UiUtil.createButtonIcon(
+                "M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z",
+                0.60, "btn-icon"));
+        btnLogin.setGraphicTextGap(7);
+        btnConfigurarBD.setGraphic(UiUtil.createButtonIcon(
+                "M12 2C6.48 2 2 4.02 2 6.5v11C2 19.98 6.48 22 12 22s10-2.02 10-4.5v-11C22 4.02 17.52 2 12 2zm0 2c4.42 0 8 1.34 8 2.5S16.42 9 12 9 4 7.66 4 6.5 7.58 4 12 4zm0 16c-4.42 0-8-1.34-8-2.5v-2.23c1.61.99 4.53 1.73 8 1.73s6.39-.74 8-1.73v2.23c0 1.16-3.58 2.5-8 2.5zm0-5.5c-4.42 0-8-1.34-8-2.5V9.77c1.61.99 4.53 1.73 8 1.73s6.39-.74 8-1.73V12c0 1.16-3.58 2.5-8 2.5z",
+                0.56, "btn-icon"));
+        btnConfigurarBD.setGraphicTextGap(6);
         UiUtil.applyNoWhitespaceFilter(txtUsuario, 60);
         UiUtil.installAutoClearError(txtUsuario, txtPassword);
         boxCredencialesPrueba.setVisible(MOSTRAR_CREDENCIALES_PRUEBA);
         boxCredencialesPrueba.setManaged(MOSTRAR_CREDENCIALES_PRUEBA);
         actualizarEstadoBD();
 
+        EventHandler<KeyEvent> dbShortcutHandler = ev -> {
+            if (ev.isControlDown() && ev.isShiftDown() && ev.getCode() == KeyCode.D) {
+                ev.consume();
+                handleConfigurarBD();
+            }
+        };
+        if (rootLogin.getScene() != null) {
+            rootLogin.getScene().addEventFilter(KeyEvent.KEY_PRESSED, dbShortcutHandler);
+        }
         rootLogin.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (oldScene != null) {
+                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, dbShortcutHandler);
+            }
             if (newScene != null) {
-                newScene.addEventFilter(KeyEvent.KEY_PRESSED, ev -> {
-                    if (ev.isControlDown() && ev.isShiftDown() && ev.getCode() == KeyCode.D) {
-                        ev.consume();
-                        handleConfigurarBD();
-                    }
-                });
+                newScene.addEventFilter(KeyEvent.KEY_PRESSED, dbShortcutHandler);
             }
         });
     }

@@ -20,7 +20,7 @@
             <ComboBox fx:id="cmbEstadoFiltro" prefWidth="165" minWidth="135"/>
             <Label text="Tipo:" styleClass="form-label" minWidth="-Infinity"/>
             <ComboBox fx:id="cmbTipoFiltro" prefWidth="205" minWidth="165"/>
-            <Button text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
+            <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="btnNuevaIncidencia" text="+ Registrar Incidencia" styleClass="btn-primary"
                     minWidth="-Infinity" onAction="#handleNuevaIncidencia"/>
@@ -30,9 +30,9 @@
             <Label text="Incidencia seleccionada:" styleClass="form-hint" minWidth="-Infinity"/>
             <Button fx:id="btnResolverIncidencia" text="Seguimiento / Resolver" styleClass="btn-gold"
                     minWidth="-Infinity" onAction="#handleResolverIncidencia"/>
-            <Button fx:id="btnVerEvidencia" text="Ver Evidencia" styleClass="btn-ghost"
+            <Button fx:id="btnVerEvidencia" text="Ver Evidencia" styleClass="btn-secondary"
                     minWidth="-Infinity" onAction="#handleVerEvidencia"/>
-            <Button fx:id="btnNotificarCorreo" text="Notificar por Correo" styleClass="btn-ghost"
+            <Button fx:id="btnNotificarCorreo" text="Notificar por Correo" styleClass="btn-secondary"
                     minWidth="-Infinity" onAction="#handleNotificarCorreo"/>
         </FlowPane>
     </VBox>

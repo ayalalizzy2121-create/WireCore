@@ -24,7 +24,7 @@
                    minWidth="200" prefWidth="310" HBox.hgrow="ALWAYS"/>
         <ComboBox fx:id="cmbCategoriaFiltro" prefWidth="200" minWidth="165"/>
         <ComboBox fx:id="cmbEstadoFiltro" prefWidth="165" minWidth="135"/>
-        <Button text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiarFiltros"/>
+        <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiarFiltros"/>
     </HBox>
 
     <SplitPane dividerPositions="0.68" VBox.vgrow="ALWAYS">
@@ -35,7 +35,7 @@
                     <Label fx:id="lblResumenInventario" text="0 recursos" styleClass="form-hint"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="btnNuevoKit" text="+ Nuevo Kit" styleClass="btn-gold"
+                <Button fx:id="btnNuevoKit" text="+ Nuevo Kit" styleClass="btn-secondary"
                         minWidth="-Infinity" onAction="#handleNuevoKit"/>
                 <Button fx:id="btnNuevoRecurso" text="+ Nuevo Recurso" styleClass="btn-primary"
                         minWidth="-Infinity" onAction="#handleNuevo"/>
@@ -59,7 +59,7 @@
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label text="Detalle del Recurso" styleClass="section-title"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="lblDetalleCodigo" text="Sin selección" styleClass="badge badge-neutral"/>
+                <Label fx:id="lblDetalleCodigo" text="Sin selección" styleClass="badge, badge-neutral"/>
             </HBox>
 
             <StackPane fx:id="boxPreviewImagen" styleClass="image-preview-frame" prefHeight="148"/>
@@ -83,7 +83,7 @@
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label text="Componentes / Accesorios del Kit" styleClass="form-label"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="btnGestionarKit" text="Gestionar" styleClass="btn-ghost" onAction="#handleGestionarKit"/>
+                <Button fx:id="btnGestionarKit" text="Gestionar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleGestionarKit"/>
             </HBox>
 
             <TableView fx:id="tblDetalleKit" VBox.vgrow="ALWAYS" prefHeight="180">
@@ -98,7 +98,7 @@
                 <TextField fx:id="txtKitRapidoNombre" promptText="+ Añadir componente al kit..." HBox.hgrow="ALWAYS"
                            onAction="#handleAgregarComponenteRapido"/>
                 <Spinner fx:id="spnKitRapidoCant" prefWidth="64"/>
-                <Button fx:id="btnKitRapidoAgregar" text="+" styleClass="btn-gold" onAction="#handleAgregarComponenteRapido"/>
+                <Button fx:id="btnKitRapidoAgregar" text="+" styleClass="btn-secondary" onAction="#handleAgregarComponenteRapido"/>
                 <Button fx:id="btnKitRapidoQuitar" text="−" styleClass="btn-ghost" onAction="#handleQuitarComponenteRapido"/>
             </HBox>
         </VBox>

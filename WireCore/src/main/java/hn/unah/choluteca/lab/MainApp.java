@@ -24,10 +24,14 @@ public class MainApp extends Application {
     public void start(Stage stage) throws IOException {
         primaryStage = stage;
         primaryStage.setTitle("WireCore — UNAH Choluteca | Control de Préstamos de Laboratorio");
-        UiUtil.createWireCoreWindowIcon().ifPresent(icon -> primaryStage.getIcons().setAll(icon));
+        UiUtil.applyWindowIcon(primaryStage);
         showLogin();
         primaryStage.show();
-        Platform.runLater(() -> primaryStage.setMaximized(true));
+        Platform.runLater(() -> {
+            if (!primaryStage.isMaximized()) {
+                primaryStage.setMaximized(true);
+            }
+        });
     }
 
     public static void showLogin() throws IOException {
@@ -46,27 +50,28 @@ public class MainApp extends Application {
 
     private static void applySceneMaximized(Parent root, double minW, double minH) {
         Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
-        boolean preserveCurrentSize = primaryStage.isShowing() && primaryStage.getScene() != null;
-        double initW = preserveCurrentSize
-                ? primaryStage.getScene().getWidth()
-                : Math.min(1280, bounds.getWidth() * 0.90);
-        double initH = preserveCurrentSize
-                ? primaryStage.getScene().getHeight()
-                : Math.min(780, bounds.getHeight() * 0.88);
-
-        Scene scene = new Scene(root, initW, initH);
-        scene.getStylesheets().add(Objects.requireNonNull(
-                MainApp.class.getResource("/css/styles.css")).toExternalForm());
-
         primaryStage.setResizable(true);
-        primaryStage.setMinWidth(Math.min(minW, bounds.getWidth() * 0.85));
-        primaryStage.setMinHeight(Math.min(minH, bounds.getHeight() * 0.80));
-        primaryStage.setScene(scene);
-        if (!primaryStage.isShowing()) {
-            primaryStage.centerOnScreen();
+        primaryStage.setMinWidth(Math.min(minW, bounds.getWidth() * 0.80));
+        primaryStage.setMinHeight(Math.min(minH, bounds.getHeight() * 0.78));
+
+        if (primaryStage.getScene() == null) {
+            double restoreW = Math.min(1200, bounds.getWidth() * 0.92);
+            double restoreH = Math.min(740, bounds.getHeight() * 0.90);
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(Objects.requireNonNull(
+                    MainApp.class.getResource("/css/styles.css")).toExternalForm());
+            primaryStage.setWidth(restoreW);
+            primaryStage.setHeight(restoreH);
+            primaryStage.setX(bounds.getMinX() + (bounds.getWidth() - restoreW) / 2.0);
+            primaryStage.setY(bounds.getMinY() + (bounds.getHeight() - restoreH) / 2.0);
+            primaryStage.setScene(scene);
+            primaryStage.setMaximized(true);
+        } else {
+            primaryStage.getScene().setRoot(root);
+            if (!primaryStage.isMaximized()) {
+                primaryStage.setMaximized(true);
+            }
         }
-        primaryStage.setMaximized(true);
-        Platform.runLater(() -> primaryStage.setMaximized(true));
     }
 
     public static Stage getPrimaryStage() {

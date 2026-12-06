@@ -47,7 +47,7 @@
 
             <Label fx:id="lblError" styleClass="form-error-banner" wrapText="true" managed="false" visible="false"/>
 
-            <Button text="Ingresar a WireCore" styleClass="btn-primary"
+            <Button fx:id="btnLogin" text="Ingresar a WireCore" styleClass="btn-primary"
                     maxWidth="Infinity" defaultButton="true" onAction="#handleLogin"/>
 
             <VBox fx:id="boxCredencialesPrueba" styleClass="demo-cred-box" spacing="8" visible="false" managed="false">

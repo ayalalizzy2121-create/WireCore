@@ -7,7 +7,7 @@ import hn.unah.choluteca.lab.model.Custodio;
  */
 public final class SessionManager {
 
-    private static Custodio currentCustodio;
+    private static volatile Custodio currentCustodio;
 
     private SessionManager() {
     }
@@ -59,9 +59,13 @@ public final class SessionManager {
      * 0 significa vista global (Jefe o Auditor); para un Custodio regular retorna su propio ID.
      */
     public static int getCustodioFilterId() {
-        if (currentCustodio == null || isJefe() || isAuditor()) {
+        Custodio actual = currentCustodio;
+        if (actual == null) {
+            return -1;
+        }
+        if ("JEFE_LABORATORIO".equals(actual.getRol()) || "AUDITOR".equals(actual.getRol())) {
             return 0;
         }
-        return currentCustodio.getIdCustodio();
+        return actual.getIdCustodio();
     }
 }

@@ -21,7 +21,7 @@
             <TextField fx:id="txtBuscar" promptText="Buscar por código, estudiante, No. de Cuenta o propósito..."
                        minWidth="240" prefWidth="360" maxWidth="520" HBox.hgrow="ALWAYS"/>
             <ComboBox fx:id="cmbEstadoFiltro" prefWidth="205" minWidth="170"/>
-            <Button text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
+            <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="btnNuevoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-primary"
                     minWidth="-Infinity" onAction="#handleNuevoPrestamo"/>
@@ -33,7 +33,7 @@
                     minWidth="-Infinity" onAction="#handleImprimirComprobante"/>
             <Button fx:id="btnGuardarPdfComprobante" text="Guardar PDF" styleClass="btn-secondary"
                     minWidth="-Infinity" onAction="#handleGuardarComprobantePdf"/>
-            <Button fx:id="btnEnviarRecordatorio" text="Enviar Recordatorio" styleClass="btn-gold"
+            <Button fx:id="btnEnviarRecordatorio" text="Enviar Recordatorio" styleClass="btn-secondary"
                     minWidth="-Infinity" onAction="#handleEnviarRecordatorio"/>
             <Button fx:id="btnAnularPrestamo" text="Anular Préstamo" styleClass="btn-danger"
                     minWidth="-Infinity" onAction="#handleAnularPrestamo"/>

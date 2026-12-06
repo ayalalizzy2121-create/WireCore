@@ -222,7 +222,7 @@ public class MainLayoutController {
             marcarBotonActivo(activeBtn);
             return loader.getController();
         } catch (IOException ex) {
-            AlertUtil.error("Error al cargar vista", "No se pudo abrir " + fxmlPath + ": " + ex.getMessage());
+            AlertUtil.error("Error al cargar vista", "No se pudo abrir la sección " + titulo + ": " + ex.getMessage());
             return null;
         }
     }
