@@ -69,8 +69,6 @@
                             <Label fx:id="lblSubtituloVista" text="Resumen general del laboratorio" styleClass="page-subtitle" wrapText="true"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblEstadoCorreo" text="" styleClass="badge, badge-neutral"
-                               minWidth="-Infinity" visible="false" managed="false"/>
                         <Label fx:id="lblScopeCustodio" text="" styleClass="topbar-date-pill"
                                minWidth="-Infinity"/>
                     </HBox>

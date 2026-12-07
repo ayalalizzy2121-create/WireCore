@@ -21,8 +21,8 @@
             <VBox spacing="6">
                 <StackPane fx:id="emblemHolder" alignment="CENTER_LEFT" minHeight="56" prefHeight="56"/>
                 <Label text="UNAH · CHOLUTECA" styleClass="login-hero-sub"/>
-                <Label text="WireCore" styleClass="login-hero-title"/>
-                <Label text="Gestión ágil de préstamos, equipos de laboratorio e inventario en tiempo real."
+                <Label text="Bienvenido a WireCore" styleClass="login-hero-title" wrapText="true"/>
+                <Label text="Sistema de Gestión para Préstamos de Equipo"
                        styleClass="login-hero-desc" wrapText="true"/>
             </VBox>
         </VBox>
@@ -40,8 +40,8 @@
                     </VBox>
 
                     <VBox spacing="5">
-                        <Label text="Usuario institucional" styleClass="form-label"/>
-                        <TextField fx:id="txtUsuario" promptText="Ingrese su usuario"/>
+                        <Label text="Usuario o correo institucional" styleClass="form-label"/>
+                        <TextField fx:id="txtUsuario" promptText="Ingrese su usuario o correo institucional"/>
                     </VBox>
 
                     <VBox spacing="5">
@@ -53,6 +53,12 @@
 
                     <Button fx:id="btnLogin" text="Ingresar a WireCore" styleClass="btn-primary"
                             maxWidth="Infinity" defaultButton="true" onAction="#handleLogin"/>
+
+                    <VBox spacing="6" alignment="CENTER">
+                        <Label text="¿Aún no tienes una cuenta de administrador?" styleClass="page-subtitle"/>
+                        <Button fx:id="btnCrearCuenta" text="Crear cuenta de administrador" styleClass="btn-secondary"
+                                maxWidth="Infinity" onAction="#handleCrearCuenta"/>
+                    </VBox>
 
                     <VBox fx:id="boxCredencialesPrueba" styleClass="demo-cred-box" spacing="8" visible="false" managed="false">
                         <Label text="Acceso directo visible (Encargado Único):" styleClass="form-label"/>
@@ -66,10 +72,10 @@
                         </Button>
                     </VBox>
 
-                    <Separator/>
+                    <Separator fx:id="sepEstadoBD" visible="false" managed="false"/>
 
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label fx:id="lblEstadoBD" text="Verificando sistema..." styleClass="page-subtitle"/>
+                    <HBox fx:id="boxEstadoBD" alignment="CENTER_LEFT" spacing="10" visible="false" managed="false">
+                        <Label fx:id="lblEstadoBD" text="" styleClass="page-subtitle"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button fx:id="btnConfigurarBD" text="Configurar conexión" styleClass="btn-ghost"
                                 visible="false" managed="false" onAction="#handleConfigurarBD"/>

@@ -46,6 +46,14 @@ public final class CsvExporter {
             targetPath = targetPath.resolveSibling(targetPath.getFileName() + ".csv");
         }
 
+        writeCsv(targetPath, headers, rows);
+        return targetPath.toFile();
+    }
+
+    public static void writeCsv(Path targetPath, List<String> headers, List<List<String>> rows) throws IOException {
+        if (targetPath.getParent() != null) {
+            Files.createDirectories(targetPath.getParent());
+        }
         List<String> safeHeaders = headers == null ? Collections.emptyList() : headers;
         try (BufferedWriter writer = Files.newBufferedWriter(targetPath, StandardCharsets.UTF_8)) {
             // BOM UTF-8 para evitar problemas de tildes/ñ en Excel
@@ -54,12 +62,13 @@ public final class CsvExporter {
                 writer.write(formatRow(safeHeaders));
                 writer.newLine();
             }
-            for (List<String> row : rows) {
-                writer.write(formatRow(row == null ? Collections.emptyList() : row));
-                writer.newLine();
+            if (rows != null) {
+                for (List<String> row : rows) {
+                    writer.write(formatRow(row == null ? Collections.emptyList() : row));
+                    writer.newLine();
+                }
             }
         }
-        return targetPath.toFile();
     }
 
     private static String formatRow(List<String> cells) {

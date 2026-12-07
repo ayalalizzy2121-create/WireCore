@@ -76,7 +76,7 @@ public class DashboardController {
         UiUtil.installSunWatermark(heroBannerContainer, true, Pos.CENTER_LEFT, 165, 0.17, 12, -2, 0);
         Custodio actual = SessionManager.getCurrentCustodio();
         if (actual != null) {
-            lblSaludo.setText(SessionManager.isJefe()
+            lblSaludo.setText("wilson".equalsIgnoreCase(actual.getUsuarioLogin())
                     ? "Bienvenido, Administrador"
                     : "Bienvenido, " + actual.getNombreCompleto());
         }

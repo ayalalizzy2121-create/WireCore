@@ -270,6 +270,9 @@
     -fx-background-color: #002855;
     -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
+    -fx-border-color: transparent;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 7;
     -fx-background-radius: 7;
     -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
@@ -1799,7 +1802,6 @@
 .edge-to-edge-scroll,
 .sidebar-scroll {
     -fx-background-color: transparent;
-    -fx-background: transparent;
     -fx-border-color: transparent;
     -fx-border-width: 0;
     -fx-padding: 0;
@@ -1810,6 +1812,11 @@
 .edge-to-edge-scroll > .viewport,
 .sidebar-scroll > .viewport {
     -fx-background-color: transparent;
+}
+
+.check-box,
+.radio-button {
+    -fx-text-fill: #1E293B;
 }
 
 .sidebar-scroll .scroll-bar:vertical {

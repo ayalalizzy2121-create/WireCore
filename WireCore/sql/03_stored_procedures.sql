@@ -15,7 +15,7 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS sp_auth_obtener_custodio $$
 CREATE PROCEDURE sp_auth_obtener_custodio(
-    IN p_usuario_login VARCHAR(60)
+    IN p_usuario_login VARCHAR(120)
 )
 BEGIN
     SELECT
@@ -33,7 +33,8 @@ BEGIN
     FROM custodios c
     INNER JOIN areas_laboratorio a ON a.id_area = c.id_area
     INNER JOIN roles_sistema rs ON rs.id_rol = c.id_rol
-    WHERE c.usuario_login = TRIM(p_usuario_login)
+    WHERE LOWER(c.usuario_login) = LOWER(TRIM(p_usuario_login))
+       OR LOWER(IFNULL(c.correo, '')) = LOWER(TRIM(p_usuario_login))
     LIMIT 1;
 END $$
 
@@ -280,6 +281,16 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ya existe un estudiante registrado con ese Número de Cuenta UNAH.';
     END IF;
 
+    IF NULLIF(TRIM(p_correo), '') IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_existe
+        FROM usuarios_solicitantes
+        WHERE LOWER(TRIM(correo)) = LOWER(TRIM(p_correo));
+
+        IF v_existe > 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ya existe un estudiante registrado con ese correo institucional.';
+        END IF;
+    END IF;
+
     INSERT INTO usuarios_solicitantes (
         tipo_usuario, identificador_institucional, nombre_completo, id_carrera, correo, telefono, activo
     ) VALUES (
@@ -287,7 +298,7 @@ BEGIN
         TRIM(p_identificador),
         TRIM(p_nombre_completo),
         p_id_carrera,
-        NULLIF(TRIM(p_correo), ''),
+        NULLIF(LOWER(TRIM(p_correo)), ''),
         NULLIF(TRIM(p_telefono), ''),
         1
     );
@@ -380,13 +391,24 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Otro estudiante ya utiliza ese Número de Cuenta UNAH.';
     END IF;
 
+    IF NULLIF(TRIM(p_correo), '') IS NOT NULL THEN
+        SELECT COUNT(*) INTO v_existe
+        FROM usuarios_solicitantes
+        WHERE LOWER(TRIM(correo)) = LOWER(TRIM(p_correo))
+          AND id_usuario <> p_id_usuario;
+
+        IF v_existe > 0 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Otro estudiante ya utiliza ese correo institucional.';
+        END IF;
+    END IF;
+
     UPDATE usuarios_solicitantes
     SET
         tipo_usuario = 'ESTUDIANTE',
         identificador_institucional = TRIM(p_identificador),
         nombre_completo = TRIM(p_nombre_completo),
         id_carrera = p_id_carrera,
-        correo = NULLIF(TRIM(p_correo), ''),
+        correo = NULLIF(LOWER(TRIM(p_correo)), ''),
         telefono = NULLIF(TRIM(p_telefono), ''),
         activo = IFNULL(p_activo, 1)
     WHERE id_usuario = p_id_usuario;
@@ -1227,6 +1249,10 @@ BEGIN
     -- 4. Validar fechas y excepción multi-día
     IF p_fecha_hora_salida IS NULL OR p_fecha_hora_limite IS NULL OR p_fecha_hora_limite <= p_fecha_hora_salida THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La fecha y hora límite de devolución debe ser posterior a la salida.';
+    END IF;
+
+    IF DATE(p_fecha_hora_salida) < CURDATE() THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La fecha de salida del préstamo no puede ser anterior a la fecha actual.';
     END IF;
 
     IF p_fecha_hora_limite <= NOW() THEN

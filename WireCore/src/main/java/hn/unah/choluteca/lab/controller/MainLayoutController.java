@@ -13,7 +13,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -23,7 +22,6 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -52,7 +50,6 @@ public class MainLayoutController {
     @FXML private Label lblCustodioArea;
     @FXML private Label lblTituloVista;
     @FXML private Label lblSubtituloVista;
-    @FXML private Label lblEstadoCorreo;
     @FXML private Label lblScopeCustodio;
     @FXML private StackPane contentHost;
     @FXML private StackPane contentArea;
@@ -81,14 +78,20 @@ public class MainLayoutController {
         configurarIconos();
         UiUtil.installSunWatermark(sidebarContainer, true, Pos.BOTTOM_LEFT, 235, 0.11, 0, -2, 24);
         UiUtil.installSunWatermark(contentHost, false, Pos.BOTTOM_LEFT, 380, 0.055, 0, -2, 20);
-        actualizarEstadoCorreo();
 
         Custodio c = SessionManager.getCurrentCustodio();
         if (c != null) {
             if (SessionManager.isJefe()) {
-                lblCustodioNombre.setText("Administrador");
-                lblCustodioRol.setVisible(false);
-                lblCustodioRol.setManaged(false);
+                if ("wilson".equalsIgnoreCase(c.getUsuarioLogin())) {
+                    lblCustodioNombre.setText("Administrador");
+                    lblCustodioRol.setVisible(false);
+                    lblCustodioRol.setManaged(false);
+                } else {
+                    lblCustodioNombre.setText(c.getNombreCompleto());
+                    lblCustodioRol.setText("Administrador");
+                    lblCustodioRol.setVisible(true);
+                    lblCustodioRol.setManaged(true);
+                }
                 lblCustodioArea.setVisible(false);
                 lblCustodioArea.setManaged(false);
             } else {
@@ -258,23 +261,6 @@ public class MainLayoutController {
         }
     }
 
-    public void actualizarEstadoCorreo() {
-        boolean ready = MailConfig.getInstance().isSmtpReady();
-        lblEstadoCorreo.setVisible(true);
-        lblEstadoCorreo.setManaged(true);
-        lblEstadoCorreo.setCursor(Cursor.HAND);
-        lblEstadoCorreo.setOnMouseClicked(e -> handleConfigurarCorreo());
-        if (ready) {
-            lblEstadoCorreo.setText("Correo SMTP: Activo");
-            lblEstadoCorreo.getStyleClass().setAll("badge", "badge-success");
-            lblEstadoCorreo.setTooltip(new Tooltip("Envío real activado. Clic para editar la configuración de correo."));
-        } else {
-            lblEstadoCorreo.setText("Correo: Modo Local (HTML)");
-            lblEstadoCorreo.getStyleClass().setAll("badge", "badge-warning");
-            lblEstadoCorreo.setTooltip(new Tooltip("SMTP desactivado (solo guarda vistas HTML en correos_generados/). Clic para configurar correo real."));
-        }
-    }
-
     @FXML
     private void handleConfigurarCorreo() {
         MailConfig cfg = MailConfig.getInstance();
@@ -404,7 +390,6 @@ public class MainLayoutController {
             try {
                 cfg.save(chkEnabled.isSelected(), txtHost.getText(), txtPort.getText(), true,
                         chkStarttls.isSelected(), txtUser.getText(), passNorm, txtFromName.getText());
-                actualizarEstadoCorreo();
                 lblPruebaResultado.setText("Enviando prueba...");
                 lblPruebaResultado.getStyleClass().setAll("status-warn");
                 notificacionService.enviarCorreoPrueba(destinoFinal, res -> {
@@ -453,7 +438,6 @@ public class MainLayoutController {
                 String passNorm = normalizeMailPassword(txtHost.getText(), txtPass.getText());
                 cfg.save(chkEnabled.isSelected(), txtHost.getText(), txtPort.getText(), true,
                         chkStarttls.isSelected(), txtUser.getText(), passNorm, txtFromName.getText());
-                actualizarEstadoCorreo();
                 AlertUtil.success("Configuración Guardada",
                         "¡Configuración de correo guardada exitosamente!",
                         cfg.isSmtpReady()

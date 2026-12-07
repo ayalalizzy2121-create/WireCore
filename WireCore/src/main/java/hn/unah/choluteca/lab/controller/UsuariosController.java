@@ -40,6 +40,7 @@ import javafx.scene.layout.VBox;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class UsuariosController {
@@ -547,6 +548,18 @@ public class UsuariosController {
             if (errCorreo != null) {
                 UiUtil.markFieldError(txtCorreo, true);
                 errs.add(errCorreo);
+            } else {
+                String correo = ValidationUtil.safeTrim(txtCorreo.getText()).toLowerCase(Locale.ROOT);
+                if (!correo.isEmpty()) {
+                    boolean correoDuplicado = todosEstudiantes.stream()
+                            .anyMatch(u -> u.getCorreo() != null
+                                    && correo.equalsIgnoreCase(u.getCorreo().trim())
+                                    && (!esEdicion || u.getIdUsuario() != existente.getIdUsuario()));
+                    if (correoDuplicado) {
+                        UiUtil.markFieldError(txtCorreo, true);
+                        errs.add("Ya existe otro estudiante registrado con el correo institucional " + correo + ".");
+                    }
+                }
             }
             String errTel = ValidationUtil.validarTelefonoHonduras(txtTelefono.getText());
             if (errTel != null) {
@@ -570,7 +583,7 @@ public class UsuariosController {
             u.setIdentificadorInstitucional(txtIdentificador.getText().trim());
             u.setNombreCompleto(txtNombre.getText().trim());
             u.setIdCarrera(cmbCarrera.getValue().getIdCarrera());
-            u.setCorreo(ValidationUtil.safeTrim(txtCorreo.getText()));
+            u.setCorreo(ValidationUtil.safeTrim(txtCorreo.getText()).toLowerCase(Locale.ROOT));
             u.setTelefono(ValidationUtil.formatTelefonoHonduras(txtTelefono.getText()));
             u.setActivo(chkActivo.isSelected());
 

@@ -1,4 +1,5 @@
 hn\unah\choluteca\lab\controller\MainLayoutController.class
+hn\unah\choluteca\lab\controller\PrestamosController$3.class
 hn\unah\choluteca\lab\dao\CustodioDAO.class
 hn\unah\choluteca\lab\service\HtmlTemplateService.class
 hn\unah\choluteca\lab\service\ImagenRecursoService$EvidencePicker.class
@@ -27,6 +28,7 @@ hn\unah\choluteca\lab\config\MailConfig$Holder.class
 hn\unah\choluteca\lab\controller\ReportesController$VidaUtilRow.class
 hn\unah\choluteca\lab\model\Carrera.class
 hn\unah\choluteca\lab\model\HistorialEstadoRecurso.class
+hn\unah\choluteca\lab\util\ExcelExporter.class
 hn\unah\choluteca\lab\util\UiUtil$1.class
 hn\unah\choluteca\lab\util\AlertUtil.class
 hn\unah\choluteca\lab\Launcher.class
@@ -60,6 +62,7 @@ hn\unah\choluteca\lab\dao\PrestamoDAO.class
 hn\unah\choluteca\lab\util\UiUtil$ToastType.class
 hn\unah\choluteca\lab\controller\DashboardController$1.class
 hn\unah\choluteca\lab\controller\LoginController.class
+hn\unah\choluteca\lab\controller\PrestamosController$2.class
 hn\unah\choluteca\lab\dao\ReporteDAO.class
 hn\unah\choluteca\lab\controller\UsuariosController$1.class
 hn\unah\choluteca\lab\dao\UsuarioDAO.class

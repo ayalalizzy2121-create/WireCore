@@ -144,7 +144,7 @@ public final class AlertUtil {
         detailScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         detailScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         detailScroll.setMaxHeight(Math.min(260, Math.max(120, bounds.getHeight() * 0.40)));
-        detailScroll.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
+        detailScroll.getStyleClass().add("dialog-auto-scroll");
 
         VBox textBox = new VBox(6, lblHeadline, detailScroll);
         HBox.setHgrow(textBox, Priority.ALWAYS);

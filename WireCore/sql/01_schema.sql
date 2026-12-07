@@ -105,6 +105,7 @@ CREATE TABLE usuarios_solicitantes (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_usuario_identificador UNIQUE (identificador_institucional),
+    CONSTRAINT uq_usuario_correo UNIQUE (correo),
     CONSTRAINT fk_usuario_carrera FOREIGN KEY (id_carrera)
         REFERENCES carreras (id_carrera)
         ON UPDATE CASCADE

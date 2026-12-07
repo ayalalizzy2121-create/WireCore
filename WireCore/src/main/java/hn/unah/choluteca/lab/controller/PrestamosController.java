@@ -29,6 +29,7 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -384,6 +385,19 @@ public class PrestamosController {
         LocalDateTime ahora = LocalDateTime.now();
         DatePicker dpSalida = new DatePicker(ahora.toLocalDate());
         UiUtil.configureDatePicker(dpSalida);
+        dpSalida.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                if (empty || date == null) {
+                    return;
+                }
+                if (date.isBefore(LocalDate.now())) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #94A3B8;");
+                }
+            }
+        });
         TextField txtHoraSalida = new TextField(ahora.format(DateTimeUtil.TIME_HM));
         txtHoraSalida.setPrefWidth(74);
         UiUtil.applyTimeMask(txtHoraSalida);
@@ -392,6 +406,28 @@ public class PrestamosController {
         boolean cruzaMedianoche = limiteDefault.toLocalDate().isAfter(ahora.toLocalDate()) && !casiMedianoche;
         DatePicker dpLimite = new DatePicker(cruzaMedianoche ? ahora.toLocalDate() : limiteDefault.toLocalDate());
         UiUtil.configureDatePicker(dpLimite);
+        dpLimite.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                if (empty || date == null) {
+                    return;
+                }
+                LocalDate minLimite = LocalDate.now();
+                if (dpSalida.getValue() != null && dpSalida.getValue().isAfter(minLimite)) {
+                    minLimite = dpSalida.getValue();
+                }
+                if (date.isBefore(minLimite)) {
+                    setDisable(true);
+                    setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #94A3B8;");
+                }
+            }
+        });
+        dpSalida.valueProperty().addListener((obs, ov, nv) -> {
+            if (nv != null && dpLimite.getValue() != null && dpLimite.getValue().isBefore(nv)) {
+                dpLimite.setValue(nv);
+            }
+        });
         TextField txtHoraLimite = new TextField(cruzaMedianoche ? "23:59" : limiteDefault.format(DateTimeUtil.TIME_HM));
         txtHoraLimite.setPrefWidth(74);
         UiUtil.applyTimeMask(txtHoraLimite);
@@ -760,6 +796,9 @@ public class PrestamosController {
             if (dpSalida.getValue() == null) {
                 UiUtil.markFieldError(dpSalida, true);
                 errs.add("Seleccione la fecha de salida del préstamo.");
+            } else if (dpSalida.getValue().isBefore(LocalDate.now())) {
+                UiUtil.markFieldError(dpSalida, true);
+                errs.add("La fecha de salida del préstamo no puede ser anterior a la fecha actual.");
             }
             LocalTime horaSal = DateTimeUtil.parseTime(txtHoraSalida.getText());
             if (horaSal == null) {

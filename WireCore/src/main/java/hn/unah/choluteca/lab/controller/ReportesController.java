@@ -19,8 +19,8 @@ import hn.unah.choluteca.lab.model.UsuarioSolicitante;
 import hn.unah.choluteca.lab.service.HtmlTemplateService;
 import hn.unah.choluteca.lab.service.ImagenRecursoService;
 import hn.unah.choluteca.lab.util.AlertUtil;
-import hn.unah.choluteca.lab.util.CsvExporter;
 import hn.unah.choluteca.lab.util.DateTimeUtil;
+import hn.unah.choluteca.lab.util.ExcelExporter;
 import hn.unah.choluteca.lab.util.SessionManager;
 import hn.unah.choluteca.lab.util.UiUtil;
 import hn.unah.choluteca.lab.util.ValidationUtil;
@@ -273,7 +273,7 @@ public class ReportesController {
                 String iconPath = switch (texto) {
                     case "Imprimir" -> "M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z";
                     case "Guardar PDF" -> "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm-2 16l-4-4h2.5v-3h3v3H16l-4 4zm1-9V3.5L18.5 9H13z";
-                    case "Exportar CSV" -> "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-2h2v2zm0-4H7v-2h2v2zm0-4H7V7h2v2zm8 8h-6v-2h6v2zm0-4h-6v-2h6v2zm0-4h-6V7h6v2z";
+                    case "Exportar CSV", "Exportar Excel" -> "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-2h2v2zm0-4H7v-2h2v2zm0-4H7V7h2v2zm8 8h-6v-2h6v2zm0-4h-6v-2h6v2zm0-4h-6V7h6v2z";
                     case "Actualizar Métricas", "Actualizar" -> "M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z";
                     case "Registrar Levantamiento" -> "M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z";
                     default -> null;
@@ -779,8 +779,11 @@ public class ReportesController {
         ButtonType btnRegistrar = new ButtonType("Registrar Acta", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(btnRegistrar, ButtonType.CANCEL);
 
-        TextField txtAuditor = new TextField(
-                SessionManager.isJefe() ? "Administrador" : SessionManager.getCurrentCustodio().getNombreCompleto());
+        var actual = SessionManager.getCurrentCustodio();
+        String nombreAuditor = actual == null
+                ? "Administrador"
+                : ("wilson".equalsIgnoreCase(actual.getUsuarioLogin()) ? "Administrador" : actual.getNombreCompleto());
+        TextField txtAuditor = new TextField(nombreAuditor);
         UiUtil.applyPersonNameFilter(txtAuditor, 120);
         TextField txtComision = new TextField("Control Interno - UNAH Campus Choluteca");
         UiUtil.applyMaxLength(txtComision, 120);
@@ -851,9 +854,12 @@ public class ReportesController {
         }
     }
 
-    // ==================== IMPRESIÓN, PDF Y EXCEL (CSV) ====================
+    // ==================== IMPRESIÓN, PDF Y EXCEL ====================
 
-    @FXML private void exportarTopEquiposCsv() { exportarCsv("top_equipos_solicitados.csv", headersTopEquipos(), rowsTopEquipos()); }
+    @FXML private void exportarTopEquiposCsv() {
+        exportarExcel("top_equipos_solicitados", "Equipos Más Solicitados del Laboratorio",
+                "Ranking histórico de demanda · UNAH Campus Choluteca", headersTopEquipos(), rowsTopEquipos());
+    }
     @FXML private void imprimirTopEquipos() {
         imprimirReporte("top_equipos_solicitados", "Equipos Más Solicitados del Laboratorio",
                 "Ranking histórico de demanda · UNAH Campus Choluteca", headersTopEquipos(), rowsTopEquipos());
@@ -875,7 +881,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarCarrerasCsv() { exportarCsv("demanda_por_carrera_unah.csv", headersCarreras(), rowsCarreras()); }
+    @FXML private void exportarCarrerasCsv() {
+        exportarExcel("demanda_por_carrera_unah", "Uso y Cumplimiento por Carrera Universitaria",
+                "Consolidado estudiantil UNAH Campus Choluteca", headersCarreras(), rowsCarreras());
+    }
     @FXML private void imprimirCarreras() {
         imprimirReporte("demanda_por_carrera_unah", "Uso y Cumplimiento por Carrera Universitaria",
                 "Consolidado estudiantil UNAH Campus Choluteca", headersCarreras(), rowsCarreras());
@@ -896,7 +905,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarDisponibilidad() { exportarCsv("disponibilidad_laboratorio.csv", headersDisponibilidad(), rowsDisponibilidad()); }
+    @FXML private void exportarDisponibilidad() {
+        exportarExcel("disponibilidad_laboratorio", "Disponibilidad de Recursos del Laboratorio",
+                "Consulta en tiempo real · UNAH Campus Choluteca", headersDisponibilidad(), rowsDisponibilidad());
+    }
     @FXML private void imprimirDisponibilidad() {
         imprimirReporte("disponibilidad_laboratorio", "Disponibilidad de Recursos del Laboratorio",
                 "Consulta en tiempo real · UNAH Campus Choluteca", headersDisponibilidad(), rowsDisponibilidad());
@@ -919,7 +931,11 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarQuienTiene() { exportarCsv("prestamos_activos_quien_tiene.csv", headersQuienTiene(), rowsQuienTiene()); }
+    @FXML private void exportarQuienTiene() {
+        exportarExcel("prestamos_activos_quien_tiene", "Control de Recursos Prestados a Estudiantes",
+                chkSoloVencidos.isSelected() ? "Filtro: Solo préstamos vencidos" : "Préstamos activos y vencidos",
+                headersQuienTiene(), rowsQuienTiene());
+    }
     @FXML private void imprimirQuienTiene() {
         imprimirReporte("prestamos_activos_quien_tiene", "Control de Recursos Prestados a Estudiantes",
                 chkSoloVencidos.isSelected() ? "Filtro: Solo préstamos vencidos" : "Préstamos activos y vencidos",
@@ -945,7 +961,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarHistPrestCsv() { exportarCsv("historial_prestamos_unah.csv", headersHistPrest(), rowsHistPrest()); }
+    @FXML private void exportarHistPrestCsv() {
+        exportarExcel("historial_prestamos_unah", "Historial Completo de Préstamos",
+                "Estado: " + cmbHistPrestEstado.getValue() + " · UNAH Campus Choluteca", headersHistPrest(), rowsHistPrest());
+    }
     @FXML private void imprimirHistPrest() {
         imprimirReporte("historial_prestamos_unah", "Historial Completo de Préstamos",
                 "Estado: " + cmbHistPrestEstado.getValue() + " · UNAH Campus Choluteca", headersHistPrest(), rowsHistPrest());
@@ -969,7 +988,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarIncReporteCsv() { exportarCsv("incidencias_y_costos_unah.csv", headersIncReporte(), rowsIncReporte()); }
+    @FXML private void exportarIncReporteCsv() {
+        exportarExcel("incidencias_y_costos_unah", "Reporte de Incidencias y Costos Estimados",
+                lblIncReporteResumen.getText(), headersIncReporte(), rowsIncReporte());
+    }
     @FXML private void imprimirIncReporte() {
         imprimirReporte("incidencias_y_costos_unah", "Reporte de Incidencias y Costos Estimados",
                 lblIncReporteResumen.getText(), headersIncReporte(), rowsIncReporte());
@@ -996,7 +1018,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarVidaCsv() { exportarCsv("alertas_vida_util_mantenimiento.csv", headersVida(), rowsVida()); }
+    @FXML private void exportarVidaCsv() {
+        exportarExcel("alertas_vida_util_mantenimiento", "Control de Vida Útil y Mantenimiento Preventivo",
+                lblVidaResumen.getText(), headersVida(), rowsVida());
+    }
     @FXML private void imprimirVida() {
         imprimirReporte("alertas_vida_util_mantenimiento", "Control de Vida Útil y Mantenimiento Preventivo",
                 lblVidaResumen.getText(), headersVida(), rowsVida());
@@ -1018,7 +1043,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarAuditoria() { exportarCsv("auditoria_inventario_unah_choluteca.csv", headersAuditoria(), rowsAuditoria()); }
+    @FXML private void exportarAuditoria() {
+        exportarExcel("auditoria_inventario_unah_choluteca", "Auditoría y Levantamiento Físico de Inventario",
+                "Verificación por número de inventario institucional · UNAH Choluteca", headersAuditoria(), rowsAuditoria());
+    }
     @FXML private void imprimirAuditoria() {
         imprimirReporte("auditoria_inventario_unah_choluteca", "Auditoría y Levantamiento Físico de Inventario",
                 "Verificación por número de inventario institucional · UNAH Choluteca", headersAuditoria(), rowsAuditoria());
@@ -1045,7 +1073,10 @@ public class ReportesController {
         return rows;
     }
 
-    @FXML private void exportarActasCsv() { exportarCsv("actas_auditoria_unah.csv", headersActas(), rowsActas()); }
+    @FXML private void exportarActasCsv() {
+        exportarExcel("actas_auditoria_unah", "Historial de Actas de Levantamiento Físico",
+                "Bitácora de auditorías registradas · UNAH Choluteca", headersActas(), rowsActas());
+    }
     @FXML private void imprimirActas() {
         imprimirReporte("actas_auditoria_unah", "Historial de Actas de Levantamiento Físico",
                 "Bitácora de auditorías registradas · UNAH Choluteca", headersActas(), rowsActas());
@@ -1111,15 +1142,23 @@ public class ReportesController {
         }
     }
 
-    private void exportarCsv(String defaultName, List<String> headers, List<List<String>> rows) {
+    private void exportarExcel(String baseName, String titulo, String subtitulo,
+                               List<String> headers, List<List<String>> rows) {
         if (rows == null || rows.isEmpty()) {
-            UiUtil.showToast("No hay registros para exportar a CSV con el filtro actual.", UiUtil.ToastType.INFO);
+            UiUtil.showToast("No hay registros para exportar con el filtro actual.", UiUtil.ToastType.INFO);
             return;
         }
         try {
-            File f = CsvExporter.exportWithDialog(rootTabPane.getScene().getWindow(), defaultName, headers, rows);
+            File f = ExcelExporter.exportWithDialog(rootTabPane.getScene().getWindow(),
+                    baseName, titulo, subtitulo, headers, rows);
             if (f != null) {
-                UiUtil.showToast("Archivo exportado: " + f.getName(), UiUtil.ToastType.SUCCESS);
+                UiUtil.showToast("Reporte exportado: " + f.getName(), UiUtil.ToastType.SUCCESS);
+                try {
+                    htmlService.abrirArchivo(f.toPath());
+                } catch (IOException openEx) {
+                    UiUtil.showToast("Archivo guardado, pero no se pudo abrir automáticamente: " + openEx.getMessage(),
+                            UiUtil.ToastType.WARNING);
+                }
             }
         } catch (IOException ex) {
             AlertUtil.error("Error de exportación", ex.getMessage());

@@ -20,14 +20,17 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ComboBoxBase;
+import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogEvent;
 import javafx.scene.control.DialogPane;
+import javafx.scene.control.IndexedCell;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -45,6 +48,7 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.TitledPane;
 import javafx.scene.control.Tooltip;
+import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
@@ -491,7 +495,9 @@ public final class UiUtil {
             Node btnNode = pane.lookupButton(bt);
             if (btnNode instanceof Button btn) {
                 btn.getStyleClass().removeAll("button");
+                ButtonBar.setButtonUniformSize(btn, false);
                 btn.setMinWidth(Region.USE_PREF_SIZE);
+                btn.setPrefWidth(Region.USE_COMPUTED_SIZE);
                 if (bt == primaryButton) {
                     btn.getStyleClass().add("btn-primary");
                 } else {
@@ -544,9 +550,13 @@ public final class UiUtil {
     }
 
     private static final String INTERACTIVE_KEY = "wirecore.interactive";
+    private static final String TABLE_STABILIZED_KEY = "wirecore.table.stabilized";
+    private static final String VF_STABILIZED_KEY = "wirecore.vf.stabilized";
+    private static final double DEFAULT_TABLE_ROW_HEIGHT = 34.0;
 
     /**
-     * Instala micro-animaciones táctiles de forma idempotente en botones y tarjetas KPI.
+     * Instala micro-animaciones táctiles de forma idempotente en botones y tarjetas KPI,
+     * y estabiliza el renderizado/desplazamiento de tablas y listas en cualquier equipo.
      */
     public static void enhanceInteractiveControls(Parent root) {
         if (root == null) {
@@ -563,6 +573,10 @@ public final class UiUtil {
             installInteractiveButton(btn);
         } else if (node.getStyleClass().contains("kpi-card")) {
             installInteractiveCard(node);
+        } else if (node instanceof TableView<?> table) {
+            stabilizeTableView(table);
+        } else if (node instanceof ListView<?> list) {
+            stabilizeListView(list);
         }
 
         if (node instanceof ScrollPane scroll && scroll.getContent() != null) {
@@ -809,6 +823,93 @@ public final class UiUtil {
         lbl.getStyleClass().add("empty-placeholder");
         lbl.setWrapText(true);
         table.setPlaceholder(lbl);
+        stabilizeTableView(table);
+    }
+
+    public static void stabilizeTableView(TableView<?> table) {
+        if (table == null || table.getProperties().putIfAbsent(TABLE_STABILIZED_KEY, Boolean.TRUE) != null) {
+            return;
+        }
+        if (table.getFixedCellSize() <= 0) {
+            table.setFixedCellSize(DEFAULT_TABLE_ROW_HEIGHT);
+        }
+        attachVirtualFlowStabilizer(table, table.getFixedCellSize());
+    }
+
+    public static void stabilizeListView(ListView<?> list) {
+        if (list == null || list.getProperties().putIfAbsent(TABLE_STABILIZED_KEY, Boolean.TRUE) != null) {
+            return;
+        }
+        double rowHeight = list.getFixedCellSize() > 0 ? list.getFixedCellSize() : DEFAULT_TABLE_ROW_HEIGHT;
+        attachVirtualFlowStabilizer(list, rowHeight);
+    }
+
+    private static void attachVirtualFlowStabilizer(Control control, double rowHeight) {
+        Runnable applyFlowGuard = () -> Platform.runLater(() -> {
+            Node vfNode = control.lookup(".virtual-flow");
+            if (!(vfNode instanceof VirtualFlow<?> flow)) {
+                return;
+            }
+            if (flow.getProperties().putIfAbsent(VF_STABILIZED_KEY, Boolean.TRUE) != null) {
+                return;
+            }
+            flow.setPannable(false);
+
+            final boolean[] adjusting = {false};
+            Runnable clampFlow = () -> {
+                if (adjusting[0] || flow.getScene() == null || flow.getHeight() <= 0 || flow.getCellCount() <= 0) {
+                    return;
+                }
+                adjusting[0] = true;
+                try {
+                    double totalContent = flow.getCellCount() * rowHeight;
+                    if (totalContent <= flow.getHeight() - 18.0) {
+                        if (flow.getPosition() > 0.0) {
+                            flow.setPosition(0.0);
+                        }
+                        return;
+                    }
+                    IndexedCell<?> first = flow.getFirstVisibleCell();
+                    IndexedCell<?> last = flow.getLastVisibleCell();
+                    if (first != null && last != null
+                            && first.getIndex() > 0
+                            && last.getIndex() == flow.getCellCount() - 1
+                            && (last.getLayoutY() + rowHeight) < (flow.getHeight() - rowHeight * 1.5)) {
+                        if (totalContent <= flow.getHeight()) {
+                            flow.setPosition(0.0);
+                        } else {
+                            flow.scrollTo(Math.max(0, flow.getCellCount() - 1));
+                        }
+                    }
+                } finally {
+                    adjusting[0] = false;
+                }
+            };
+
+            Runnable scheduleClamp = () -> {
+                if (!adjusting[0]) {
+                    Platform.runLater(clampFlow);
+                }
+            };
+            flow.positionProperty().addListener((obs, ov, nv) -> scheduleClamp.run());
+            flow.heightProperty().addListener((obs, ov, nv) -> scheduleClamp.run());
+            flow.cellCountProperty().addListener((obs, ov, nv) -> scheduleClamp.run());
+            scheduleClamp.run();
+        });
+
+        if (control.getSkin() != null) {
+            applyFlowGuard.run();
+        }
+        control.skinProperty().addListener((obs, oldSkin, newSkin) -> {
+            if (newSkin != null) {
+                applyFlowGuard.run();
+            }
+        });
+        control.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                applyFlowGuard.run();
+            }
+        });
     }
 
     public static void applyDigitsLimit(TextField tf, int maxDigits) {
