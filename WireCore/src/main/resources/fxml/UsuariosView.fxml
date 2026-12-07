@@ -20,7 +20,7 @@
     <VBox styleClass="card" spacing="10">
         <HBox alignment="CENTER_LEFT" spacing="10">
             <HBox fx:id="boxSearchBar" styleClass="student-search-bar" alignment="CENTER_LEFT" spacing="8"
-                  minWidth="240" prefWidth="420" maxWidth="560" HBox.hgrow="ALWAYS">
+                  minWidth="150" prefWidth="420" maxWidth="560" HBox.hgrow="ALWAYS">
                 <StackPane fx:id="iconBuscarSlot" minWidth="18" minHeight="18" prefWidth="18" prefHeight="18"/>
                 <TextField fx:id="txtBuscar" styleClass="text-field, student-search-input"
                            promptText="Buscar por cuenta, nombre, carrera o correo..."
@@ -28,13 +28,15 @@
                 <Button fx:id="btnLimpiarBusqueda" text="×" styleClass="search-clear-btn"
                         onAction="#handleLimpiarBusqueda"/>
             </HBox>
-            <ComboBox fx:id="cmbCarreraFiltro" prefWidth="230" minWidth="185"/>
-            <Button fx:id="btnLimpiar" text="Restablecer filtros" styleClass="btn-ghost"
-                    minWidth="-Infinity" onAction="#handleLimpiar"/>
-            <Button fx:id="btnRefrescar" text="Actualizar" styleClass="btn-ghost"
-                    minWidth="-Infinity" onAction="#handleRefrescar"/>
+            <ComboBox fx:id="cmbCarreraFiltro" prefWidth="230" minWidth="135"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="lblResumenUsuarios" text="0 estudiantes" styleClass="badge, badge-info" minWidth="-Infinity"/>
+            <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="440">
+                <Button fx:id="btnLimpiar" text="Restablecer filtros" styleClass="btn-ghost"
+                        minWidth="-Infinity" onAction="#handleLimpiar"/>
+                <Button fx:id="btnRefrescar" text="Actualizar" styleClass="btn-ghost"
+                        minWidth="-Infinity" onAction="#handleRefrescar"/>
+                <Label fx:id="lblResumenUsuarios" text="0 estudiantes" styleClass="badge, badge-info" minWidth="-Infinity"/>
+            </FlowPane>
         </HBox>
 
         <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" styleClass="toolbar-subrow">
@@ -48,17 +50,19 @@
 
     <VBox styleClass="card" spacing="8" VBox.vgrow="ALWAYS">
         <HBox alignment="CENTER_LEFT" spacing="8">
-            <VBox spacing="1">
+            <VBox spacing="1" minWidth="140">
                 <Label text="Estudiantes Registrados" styleClass="section-title"/>
-                <Label text="Doble clic en un estudiante para editar · Filtrado instantáneo" styleClass="form-hint"/>
+                <Label text="Doble clic en un estudiante para editar · Filtrado instantáneo" styleClass="form-hint" wrapText="true"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnNuevoUsuario" text="+ Registrar Estudiante" styleClass="btn-primary"
-                    minWidth="-Infinity" onAction="#handleNuevo"/>
-            <Button fx:id="btnEditarUsuario" text="Editar" styleClass="btn-secondary"
-                    minWidth="-Infinity" onAction="#handleEditar"/>
-            <Button fx:id="btnToggleActivo" text="Desactivar" styleClass="btn-danger"
-                    minWidth="-Infinity" onAction="#handleToggleActivo"/>
+            <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="440">
+                <Button fx:id="btnNuevoUsuario" text="+ Registrar Estudiante" styleClass="btn-primary"
+                        minWidth="-Infinity" onAction="#handleNuevo"/>
+                <Button fx:id="btnEditarUsuario" text="Editar" styleClass="btn-secondary"
+                        minWidth="-Infinity" onAction="#handleEditar"/>
+                <Button fx:id="btnToggleActivo" text="Desactivar" styleClass="btn-danger"
+                        minWidth="-Infinity" onAction="#handleToggleActivo"/>
+            </FlowPane>
         </HBox>
         <TableView fx:id="tblUsuarios" VBox.vgrow="ALWAYS">
             <columns>

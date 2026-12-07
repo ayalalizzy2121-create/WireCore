@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -105,7 +106,26 @@ public class MainLayoutController {
         lblScopeCustodio.setText("UNAH Choluteca · " + LocalDate.now().format(fmt));
         lblScopeCustodio.getStyleClass().setAll("topbar-date-pill");
 
+        instalarAdaptacionPantalla();
         showDashboard();
+    }
+
+    private void instalarAdaptacionPantalla() {
+        Runnable applyViewportSizing = () -> {
+            double w = rootStack.getWidth();
+            double h = rootStack.getHeight();
+            if (w <= 0 || h <= 0) {
+                Rectangle2D bounds = UiUtil.resolveVisualBounds(MainApp.getPrimaryStage());
+                w = bounds.getWidth();
+                h = bounds.getHeight();
+            }
+            boolean compact = UiUtil.isCompactViewport(w, h);
+            sidebarContainer.setPrefWidth(compact ? 216 : 258);
+            contentArea.setPadding(compact ? new Insets(10, 14, 10, 14) : new Insets(18, 22, 18, 22));
+        };
+        rootStack.widthProperty().addListener((obs, ov, nv) -> applyViewportSizing.run());
+        rootStack.heightProperty().addListener((obs, ov, nv) -> applyViewportSizing.run());
+        applyViewportSizing.run();
     }
 
     private void configurarIconos() {

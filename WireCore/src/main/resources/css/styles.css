@@ -1793,3 +1793,145 @@
     -fx-border-color: #E2E8F0 transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
 }
+
+/* -------------------- CONTENEDORES CON SCROLL TRANSPARENTE -------------------- */
+.dialog-auto-scroll,
+.edge-to-edge-scroll,
+.sidebar-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+}
+
+.dialog-auto-scroll > .viewport,
+.edge-to-edge-scroll > .viewport,
+.sidebar-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.sidebar-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 7;
+}
+
+.sidebar-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.sidebar-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-background-radius: 4;
+}
+
+.sidebar-scroll .scroll-bar:vertical .increment-button,
+.sidebar-scroll .scroll-bar:vertical .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+}
+
+/* -------------------- MODO ADAPTABLE PARA ESCALAS DPI ALTAS O PANTALLAS COMPACTAS -------------------- */
+.compact-ui .sidebar-content {
+    -fx-padding: 14 10 12 10;
+}
+
+.compact-ui .sidebar-user-box {
+    -fx-padding: 7 10 7 10;
+}
+
+.compact-ui .nav-button,
+.compact-ui .nav-button-active {
+    -fx-padding: 7 10 7 10;
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 8;
+}
+
+.compact-ui .nav-button-subtle,
+.compact-ui .nav-button-logout {
+    -fx-padding: 7 10 7 10;
+    -fx-font-size: 12px;
+}
+
+.compact-ui .topbar {
+    -fx-padding: 10 16 10 16;
+}
+
+.compact-ui .page-title {
+    -fx-font-size: 17.5px;
+}
+
+.compact-ui .card {
+    -fx-padding: 11 12 11 12;
+}
+
+.compact-ui .kpi-card {
+    -fx-padding: 10 13 10 13;
+}
+
+.compact-ui .kpi-value,
+.compact-ui .kpi-value-danger,
+.compact-ui .kpi-value-warning,
+.compact-ui .kpi-value-success {
+    -fx-font-size: 21px;
+}
+
+.compact-ui .hero-banner-content {
+    -fx-padding: 12 16 12 16;
+}
+
+.compact-ui .hero-title {
+    -fx-font-size: 16px;
+}
+
+.compact-ui .btn-primary,
+.compact-ui .btn-accent,
+.compact-ui .btn-gold,
+.compact-ui .btn-hero-gold {
+    -fx-padding: 6 12 6 12;
+    -fx-font-size: 12px;
+}
+
+.compact-ui .btn-secondary,
+.compact-ui .btn-ghost,
+.compact-ui .btn-danger,
+.compact-ui .btn-danger-solid,
+.compact-ui .btn-hero-glass {
+    -fx-padding: 5 10 5 10;
+    -fx-font-size: 12px;
+}
+
+.compact-ui .reportes-tab-pane > .tab-header-area > .headers-region {
+    -fx-padding: 4 6 4 6;
+}
+
+.compact-ui .reportes-tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-padding: 4 8 4 8;
+}
+
+.compact-ui .reportes-tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-font-size: 11px;
+    -fx-graphic-text-gap: 4;
+}
+
+.compact-ui .login-hero-content {
+    -fx-padding: 24 20 24 20;
+}
+
+.compact-ui .login-form-pane {
+    -fx-padding: 18 22 18 22;
+}
+
+.compact-ui.wire-dialog-pane > .button-bar > .container,
+.compact-ui .wire-dialog-pane > .button-bar > .container {
+    -fx-padding: 8 14 4 14;
+}
+
+.compact-ui .dialog-header-unah {
+    -fx-padding: 10 16 10 16;
+}
+
+.compact-ui .dialog-header-title {
+    -fx-font-size: 15px;
+}

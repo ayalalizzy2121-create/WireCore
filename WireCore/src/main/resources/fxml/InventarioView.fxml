@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.SplitPane?>
@@ -21,24 +22,26 @@
 
     <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
         <TextField fx:id="txtBuscar" promptText="Buscar por código, nombre o ubicación..."
-                   minWidth="200" prefWidth="310" HBox.hgrow="ALWAYS"/>
-        <ComboBox fx:id="cmbCategoriaFiltro" prefWidth="200" minWidth="165"/>
-        <ComboBox fx:id="cmbEstadoFiltro" prefWidth="165" minWidth="135"/>
+                   minWidth="140" prefWidth="310" HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="cmbCategoriaFiltro" prefWidth="200" minWidth="130"/>
+        <ComboBox fx:id="cmbEstadoFiltro" prefWidth="165" minWidth="115"/>
         <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiarFiltros"/>
     </HBox>
 
     <SplitPane dividerPositions="0.68" VBox.vgrow="ALWAYS">
         <VBox styleClass="card" spacing="8">
             <HBox alignment="CENTER_LEFT" spacing="8">
-                <VBox spacing="1">
+                <VBox spacing="1" minWidth="120">
                     <Label text="Catálogo de Inventario" styleClass="section-title"/>
                     <Label fx:id="lblResumenInventario" text="0 recursos" styleClass="form-hint"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="btnNuevoKit" text="+ Nuevo Kit" styleClass="btn-secondary"
-                        minWidth="-Infinity" onAction="#handleNuevoKit"/>
-                <Button fx:id="btnNuevoRecurso" text="+ Nuevo Recurso" styleClass="btn-primary"
-                        minWidth="-Infinity" onAction="#handleNuevo"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="340">
+                    <Button fx:id="btnNuevoKit" text="+ Nuevo Kit" styleClass="btn-secondary"
+                            minWidth="-Infinity" onAction="#handleNuevoKit"/>
+                    <Button fx:id="btnNuevoRecurso" text="+ Nuevo Recurso" styleClass="btn-primary"
+                            minWidth="-Infinity" onAction="#handleNuevo"/>
+                </FlowPane>
             </HBox>
 
             <TableView fx:id="tblRecursos" VBox.vgrow="ALWAYS">
@@ -55,52 +58,55 @@
             </TableView>
         </VBox>
 
-        <VBox styleClass="card" spacing="10" prefWidth="360">
-            <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="Detalle del Recurso" styleClass="section-title"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="lblDetalleCodigo" text="Sin selección" styleClass="badge, badge-neutral"/>
-            </HBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                    styleClass="edge-to-edge-scroll" prefWidth="360" minWidth="250">
+            <VBox styleClass="card" spacing="10">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Detalle del Recurso" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="lblDetalleCodigo" text="Sin selección" styleClass="badge, badge-neutral" minWidth="-Infinity"/>
+                </HBox>
 
-            <StackPane fx:id="boxPreviewImagen" styleClass="image-preview-frame" prefHeight="148"/>
+                <StackPane fx:id="boxPreviewImagen" styleClass="image-preview-frame" prefHeight="148"/>
 
-            <VBox spacing="3">
-                <Label fx:id="lblDetalleNombre" text="Seleccione un recurso de la lista" styleClass="form-label" wrapText="true"/>
-                <Label fx:id="lblDetalleMeta" text="Aquí verá la ubicación, vida útil y componentes incluidos si es un kit."
-                       styleClass="form-hint" wrapText="true"/>
-                <Label fx:id="lblDetalleObs" text="" styleClass="form-hint" wrapText="true"/>
+                <VBox spacing="3">
+                    <Label fx:id="lblDetalleNombre" text="Seleccione un recurso de la lista" styleClass="form-label" wrapText="true"/>
+                    <Label fx:id="lblDetalleMeta" text="Aquí verá la ubicación, vida útil y componentes incluidos si es un kit."
+                           styleClass="form-hint" wrapText="true"/>
+                    <Label fx:id="lblDetalleObs" text="" styleClass="form-hint" wrapText="true"/>
+                </VBox>
+
+                <FlowPane hgap="6" vgap="6">
+                    <Button fx:id="btnEditarRecurso" text="Editar" styleClass="btn-secondary" minWidth="-Infinity" onAction="#handleEditar"/>
+                    <Button fx:id="btnCambiarEstado" text="Estado / Baja" styleClass="btn-danger" minWidth="-Infinity" onAction="#handleCambiarEstado"/>
+                    <Button fx:id="btnVerFoto" text="Ver foto" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleVerFoto"/>
+                    <Button fx:id="btnVerHistorial" text="Historial" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleVerHistorial"/>
+                </FlowPane>
+
+                <Separator/>
+
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Componentes / Accesorios del Kit" styleClass="form-label" minWidth="0" wrapText="true"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnGestionarKit" text="Gestionar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleGestionarKit"/>
+                </HBox>
+
+                <TableView fx:id="tblDetalleKit" VBox.vgrow="ALWAYS" prefHeight="180" minHeight="110">
+                    <columns>
+                        <TableColumn fx:id="colDetKitNombre" text="Componente" prefWidth="165"/>
+                        <TableColumn fx:id="colDetKitCant" text="Cant." prefWidth="52"/>
+                        <TableColumn fx:id="colDetKitObs" text="Nota" prefWidth="120"/>
+                    </columns>
+                </TableView>
+
+                <HBox fx:id="boxKitRapido" spacing="6" alignment="CENTER_LEFT">
+                    <TextField fx:id="txtKitRapidoNombre" promptText="+ Añadir componente al kit..." minWidth="0" HBox.hgrow="ALWAYS"
+                               onAction="#handleAgregarComponenteRapido"/>
+                    <Spinner fx:id="spnKitRapidoCant" prefWidth="64"/>
+                    <Button fx:id="btnKitRapidoAgregar" text="+" styleClass="btn-secondary" minWidth="-Infinity" onAction="#handleAgregarComponenteRapido"/>
+                    <Button fx:id="btnKitRapidoQuitar" text="−" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleQuitarComponenteRapido"/>
+                </HBox>
             </VBox>
-
-            <FlowPane hgap="6" vgap="6">
-                <Button fx:id="btnEditarRecurso" text="Editar" styleClass="btn-secondary" minWidth="-Infinity" onAction="#handleEditar"/>
-                <Button fx:id="btnCambiarEstado" text="Estado / Baja" styleClass="btn-danger" minWidth="-Infinity" onAction="#handleCambiarEstado"/>
-                <Button fx:id="btnVerFoto" text="Ver foto" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleVerFoto"/>
-                <Button fx:id="btnVerHistorial" text="Historial" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleVerHistorial"/>
-            </FlowPane>
-
-            <Separator/>
-
-            <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="Componentes / Accesorios del Kit" styleClass="form-label"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="btnGestionarKit" text="Gestionar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleGestionarKit"/>
-            </HBox>
-
-            <TableView fx:id="tblDetalleKit" VBox.vgrow="ALWAYS" prefHeight="180">
-                <columns>
-                    <TableColumn fx:id="colDetKitNombre" text="Componente" prefWidth="165"/>
-                    <TableColumn fx:id="colDetKitCant" text="Cant." prefWidth="52"/>
-                    <TableColumn fx:id="colDetKitObs" text="Nota" prefWidth="120"/>
-                </columns>
-            </TableView>
-
-            <HBox fx:id="boxKitRapido" spacing="6" alignment="CENTER_LEFT">
-                <TextField fx:id="txtKitRapidoNombre" promptText="+ Añadir componente al kit..." HBox.hgrow="ALWAYS"
-                           onAction="#handleAgregarComponenteRapido"/>
-                <Spinner fx:id="spnKitRapidoCant" prefWidth="64"/>
-                <Button fx:id="btnKitRapidoAgregar" text="+" styleClass="btn-secondary" onAction="#handleAgregarComponenteRapido"/>
-                <Button fx:id="btnKitRapidoQuitar" text="−" styleClass="btn-ghost" onAction="#handleQuitarComponenteRapido"/>
-            </HBox>
-        </VBox>
+        </ScrollPane>
     </SplitPane>
 </VBox>

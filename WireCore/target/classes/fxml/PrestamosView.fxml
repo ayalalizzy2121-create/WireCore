@@ -19,12 +19,14 @@
     <VBox styleClass="card" spacing="10">
         <HBox alignment="CENTER_LEFT" spacing="10">
             <TextField fx:id="txtBuscar" promptText="Buscar por código, estudiante, No. de Cuenta o propósito..."
-                       minWidth="240" prefWidth="360" maxWidth="520" HBox.hgrow="ALWAYS"/>
-            <ComboBox fx:id="cmbEstadoFiltro" prefWidth="205" minWidth="170"/>
-            <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
+                       minWidth="140" prefWidth="360" maxWidth="520" HBox.hgrow="ALWAYS"/>
+            <ComboBox fx:id="cmbEstadoFiltro" prefWidth="205" minWidth="135"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnNuevoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-primary"
-                    minWidth="-Infinity" onAction="#handleNuevoPrestamo"/>
+            <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="320">
+                <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
+                <Button fx:id="btnNuevoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-primary"
+                        minWidth="-Infinity" onAction="#handleNuevoPrestamo"/>
+            </FlowPane>
         </HBox>
 
         <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" styleClass="toolbar-subrow">
@@ -62,7 +64,7 @@
 
         <VBox styleClass="card" spacing="8">
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <Label fx:id="lblDetalleTitulo" text="Detalle de recursos del préstamo seleccionado" styleClass="section-title"/>
+                <Label fx:id="lblDetalleTitulo" text="Detalle de recursos del préstamo seleccionado" styleClass="section-title" minWidth="0"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button fx:id="btnDevolverItem" text="Registrar Devolución"
                         styleClass="btn-gold" minWidth="-Infinity" onAction="#handleDevolverItem"/>

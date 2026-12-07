@@ -10,6 +10,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -23,14 +24,16 @@
     <VBox spacing="16" style="-fx-padding: 0 6 12 0;">
         <StackPane fx:id="heroBannerContainer" styleClass="hero-banner-shell">
             <HBox styleClass="hero-banner-content" alignment="CENTER_LEFT" spacing="12">
-                <VBox spacing="3">
-                    <Label fx:id="lblSaludo" text="Bienvenido a WireCore" styleClass="hero-title"/>
-                    <Label fx:id="lblResumenHero" text="Estado actual del laboratorio · UNAH Choluteca" styleClass="hero-subtitle"/>
+                <VBox spacing="3" minWidth="180">
+                    <Label fx:id="lblSaludo" text="Bienvenido a WireCore" styleClass="hero-title" wrapText="true"/>
+                    <Label fx:id="lblResumenHero" text="Estado actual del laboratorio · UNAH Choluteca" styleClass="hero-subtitle" wrapText="true"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="btnRapidoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-hero-gold" minWidth="-Infinity" onAction="#irNuevoPrestamo"/>
-                <Button fx:id="btnRapidoUsuario" text="+ Estudiante" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#irNuevoUsuario"/>
-                <Button fx:id="btnRefrescar" text="Actualizar" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#handleRefrescar"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="480">
+                    <Button fx:id="btnRapidoPrestamo" text="+ Nuevo Préstamo" styleClass="btn-hero-gold" minWidth="-Infinity" onAction="#irNuevoPrestamo"/>
+                    <Button fx:id="btnRapidoUsuario" text="+ Estudiante" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#irNuevoUsuario"/>
+                    <Button fx:id="btnRefrescar" text="Actualizar" styleClass="btn-hero-glass" minWidth="-Infinity" onAction="#handleRefrescar"/>
+                </FlowPane>
             </HBox>
         </StackPane>
 

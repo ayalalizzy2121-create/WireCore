@@ -2,6 +2,7 @@ package hn.unah.choluteca.lab.util;
 
 import javafx.animation.FadeTransition;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -136,11 +137,13 @@ public final class AlertUtil {
         lblDetail.setMaxWidth(348);
         lblDetail.setMinHeight(Region.USE_PREF_SIZE);
 
+        Rectangle2D bounds = UiUtil.resolveVisualBounds(owner);
+
         ScrollPane detailScroll = new ScrollPane(lblDetail);
         detailScroll.setFitToWidth(true);
         detailScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         detailScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        detailScroll.setMaxHeight(260);
+        detailScroll.setMaxHeight(Math.min(260, Math.max(120, bounds.getHeight() * 0.40)));
         detailScroll.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
 
         VBox textBox = new VBox(6, lblHeadline, detailScroll);
@@ -152,7 +155,8 @@ public final class AlertUtil {
 
         VBox root = new VBox(topBar, contentRow);
         pane.setContent(root);
-        pane.setPrefWidth(465);
+        pane.setPrefWidth(Math.min(465, bounds.getWidth() * 0.90));
+        pane.setMaxHeight(Math.max(260, bounds.getHeight() * 0.88));
         pane.setMinHeight(Region.USE_PREF_SIZE);
 
         for (ButtonType bt : pane.getButtonTypes()) {

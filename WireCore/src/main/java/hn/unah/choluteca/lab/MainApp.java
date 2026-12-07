@@ -65,9 +65,11 @@ public class MainApp extends Application {
             primaryStage.setX(bounds.getMinX() + (bounds.getWidth() - restoreW) / 2.0);
             primaryStage.setY(bounds.getMinY() + (bounds.getHeight() - restoreH) / 2.0);
             primaryStage.setScene(scene);
+            UiUtil.bindResponsiveCompactMode(scene);
             primaryStage.setMaximized(true);
         } else {
             primaryStage.getScene().setRoot(root);
+            UiUtil.bindResponsiveCompactMode(primaryStage.getScene());
             if (!primaryStage.isMaximized()) {
                 primaryStage.setMaximized(true);
             }

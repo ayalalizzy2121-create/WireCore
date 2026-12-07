@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -32,20 +33,23 @@
 
                     <Separator opacity="0.18"/>
 
-                    <VBox spacing="6" VBox.vgrow="ALWAYS">
-                        <Button fx:id="btnNavDashboard" text="Panel Principal" maxWidth="Infinity"
-                                styleClass="nav-button-active" onAction="#showDashboard"/>
-                        <Button fx:id="btnNavPrestamos" text="Préstamos y Devoluciones" maxWidth="Infinity"
-                                styleClass="nav-button" onAction="#showPrestamos"/>
-                        <Button fx:id="btnNavInventario" text="Inventario y Kits" maxWidth="Infinity"
-                                styleClass="nav-button" onAction="#showInventario"/>
-                        <Button fx:id="btnNavUsuarios" text="Estudiantes" maxWidth="Infinity"
-                                styleClass="nav-button" onAction="#showUsuarios"/>
-                        <Button fx:id="btnNavIncidencias" text="Incidencias y Daños" maxWidth="Infinity"
-                                styleClass="nav-button" onAction="#showIncidencias"/>
-                        <Button fx:id="btnNavReportes" text="Reportes y Auditorías" maxWidth="Infinity"
-                                styleClass="nav-button" onAction="#showReportes"/>
-                    </VBox>
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                                styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+                        <VBox spacing="6">
+                            <Button fx:id="btnNavDashboard" text="Panel Principal" maxWidth="Infinity"
+                                    styleClass="nav-button-active" onAction="#showDashboard"/>
+                            <Button fx:id="btnNavPrestamos" text="Préstamos y Devoluciones" maxWidth="Infinity"
+                                    styleClass="nav-button" onAction="#showPrestamos"/>
+                            <Button fx:id="btnNavInventario" text="Inventario y Kits" maxWidth="Infinity"
+                                    styleClass="nav-button" onAction="#showInventario"/>
+                            <Button fx:id="btnNavUsuarios" text="Estudiantes" maxWidth="Infinity"
+                                    styleClass="nav-button" onAction="#showUsuarios"/>
+                            <Button fx:id="btnNavIncidencias" text="Incidencias y Daños" maxWidth="Infinity"
+                                    styleClass="nav-button" onAction="#showIncidencias"/>
+                            <Button fx:id="btnNavReportes" text="Reportes y Auditorías" maxWidth="Infinity"
+                                    styleClass="nav-button" onAction="#showReportes"/>
+                        </VBox>
+                    </ScrollPane>
 
                     <Separator opacity="0.18"/>
 
@@ -60,9 +64,9 @@
             <BorderPane>
                 <top>
                     <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
-                        <VBox spacing="2">
+                        <VBox spacing="2" minWidth="160">
                             <Label fx:id="lblTituloVista" text="Panel Principal" styleClass="page-title"/>
-                            <Label fx:id="lblSubtituloVista" text="Resumen general del laboratorio" styleClass="page-subtitle"/>
+                            <Label fx:id="lblSubtituloVista" text="Resumen general del laboratorio" styleClass="page-subtitle" wrapText="true"/>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label fx:id="lblEstadoCorreo" text="" styleClass="badge, badge-neutral"

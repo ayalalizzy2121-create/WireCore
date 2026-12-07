@@ -8,13 +8,16 @@ import javafx.animation.PauseTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.SequentialTransition;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -23,6 +26,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogEvent;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -61,6 +65,7 @@ import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 import javafx.stage.Modality;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Callback;
@@ -353,6 +358,66 @@ public final class UiUtil {
                 });
     }
 
+    private static final String RESPONSIVE_SCENE_KEY = "wirecore.responsive.bound";
+    private static final double COMPACT_MIN_WIDTH = 1320.0;
+    private static final double COMPACT_MIN_HEIGHT = 730.0;
+
+    public static Rectangle2D resolveVisualBounds(Window window) {
+        if (window != null && !Double.isNaN(window.getX()) && !Double.isNaN(window.getY())) {
+            double w = (!Double.isNaN(window.getWidth()) && window.getWidth() > 0) ? window.getWidth() : 1.0;
+            double h = (!Double.isNaN(window.getHeight()) && window.getHeight() > 0) ? window.getHeight() : 1.0;
+            List<Screen> screens = Screen.getScreensForRectangle(window.getX(), window.getY(), w, h);
+            if (!screens.isEmpty()) {
+                return screens.get(0).getVisualBounds();
+            }
+        }
+        return Screen.getPrimary().getVisualBounds();
+    }
+
+    public static boolean isCompactViewport(double width, double height) {
+        return width < COMPACT_MIN_WIDTH || height < COMPACT_MIN_HEIGHT;
+    }
+
+    public static void bindResponsiveCompactMode(Scene scene) {
+        if (scene == null) {
+            return;
+        }
+        Runnable apply = () -> {
+            Parent root = scene.getRoot();
+            if (root == null) {
+                return;
+            }
+            double w = scene.getWidth();
+            double h = scene.getHeight();
+            if (w <= 0 || h <= 0) {
+                Rectangle2D bounds = resolveVisualBounds(scene.getWindow());
+                w = bounds.getWidth();
+                h = bounds.getHeight();
+            }
+            applyCompactStyleClass(root, isCompactViewport(w, h));
+        };
+        if (!Boolean.TRUE.equals(scene.getProperties().get(RESPONSIVE_SCENE_KEY))) {
+            scene.getProperties().put(RESPONSIVE_SCENE_KEY, Boolean.TRUE);
+            scene.widthProperty().addListener((obs, ov, nv) -> apply.run());
+            scene.heightProperty().addListener((obs, ov, nv) -> apply.run());
+            scene.rootProperty().addListener((obs, ov, nv) -> apply.run());
+        }
+        apply.run();
+    }
+
+    private static void applyCompactStyleClass(Parent root, boolean compact) {
+        if (root == null) {
+            return;
+        }
+        if (compact) {
+            if (!root.getStyleClass().contains("compact-ui")) {
+                root.getStyleClass().add("compact-ui");
+            }
+        } else {
+            root.getStyleClass().remove("compact-ui");
+        }
+    }
+
     public static void styleDialog(Dialog<?> dialog, String title, String subtitle, ButtonType primaryButton) {
         if (dialog.getOwner() == null) {
             Window owner = resolveActiveOwnerWindow();
@@ -365,6 +430,45 @@ public final class UiUtil {
         DialogPane pane = dialog.getDialogPane();
         applyStylesheet(pane);
         pane.getStyleClass().add("wire-dialog-pane");
+
+        Rectangle2D bounds = resolveVisualBounds(dialog.getOwner());
+        boolean compact = isCompactViewport(bounds.getWidth(), bounds.getHeight());
+        double maxDialogW = Math.max(440, bounds.getWidth() * (compact ? 0.92 : 0.94));
+        double maxDialogH = Math.max(400, bounds.getHeight() * (compact ? 0.90 : 0.94));
+        double maxContentW = Math.max(380, maxDialogW - 36);
+        double maxContentH = Math.max(200, maxDialogH - 165);
+
+        Node content = pane.getContent();
+        if (content instanceof ScrollPane sp) {
+            sp.setFitToWidth(true);
+            if (sp.getPrefViewportWidth() > maxContentW) {
+                sp.setPrefViewportWidth(maxContentW);
+            }
+            if (sp.getPrefViewportHeight() > maxContentH) {
+                sp.setPrefViewportHeight(maxContentH);
+            }
+            sp.setMaxWidth(maxContentW);
+            sp.setMaxHeight(maxContentH);
+        } else if (content != null) {
+            ScrollPane sp = new ScrollPane(content);
+            sp.setFitToWidth(true);
+            sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            sp.getStyleClass().add("dialog-auto-scroll");
+            sp.setMaxWidth(maxContentW);
+            sp.setMaxHeight(maxContentH);
+            if (content instanceof Region r && r.getPrefWidth() > 0) {
+                double targetW = Math.min(r.getPrefWidth(), maxContentW);
+                r.setPrefWidth(targetW);
+                sp.setPrefViewportWidth(targetW);
+            }
+            pane.setContent(sp);
+        }
+
+        pane.setMaxWidth(maxDialogW);
+        pane.setMaxHeight(maxDialogH);
+        dialog.setResizable(true);
+        applyCompactStyleClass(pane, compact);
 
         Label lblBrand = new Label("WireCore · UNAH Choluteca");
         lblBrand.getStyleClass().add("dialog-header-brand");
@@ -396,6 +500,7 @@ public final class UiUtil {
             }
         }
         enhanceInteractiveControls(pane);
+        dialog.addEventHandler(DialogEvent.DIALOG_SHOWN, ev -> Platform.runLater(() -> clampDialogToScreen(dialog)));
     }
 
     public static void styleDangerButton(Dialog<?> dialog, ButtonType dangerType) {
@@ -620,10 +725,43 @@ public final class UiUtil {
     }
 
     public static void resizeDialogToScene(Dialog<?> dialog) {
-        if (dialog.getDialogPane().getScene() != null) {
-            Window window = dialog.getDialogPane().getScene().getWindow();
-            if (window != null) {
-                window.sizeToScene();
+        clampDialogToScreen(dialog);
+    }
+
+    public static void clampDialogToScreen(Dialog<?> dialog) {
+        if (dialog == null || dialog.getDialogPane() == null || dialog.getDialogPane().getScene() == null) {
+            return;
+        }
+        Window window = dialog.getDialogPane().getScene().getWindow();
+        if (window == null) {
+            return;
+        }
+        window.sizeToScene();
+        Rectangle2D bounds = resolveVisualBounds(window);
+        double maxW = Math.max(360, bounds.getWidth() - 16);
+        double maxH = Math.max(300, bounds.getHeight() - 16);
+        if (window.getWidth() > maxW) {
+            window.setWidth(maxW);
+        }
+        if (window.getHeight() > maxH) {
+            window.setHeight(maxH);
+        }
+        double w = window.getWidth();
+        double h = window.getHeight();
+        if (!Double.isNaN(window.getX()) && w > 0) {
+            if (window.getX() + w > bounds.getMaxX() - 8) {
+                window.setX(Math.max(bounds.getMinX() + 8, bounds.getMaxX() - 8 - w));
+            }
+            if (window.getX() < bounds.getMinX() + 8) {
+                window.setX(bounds.getMinX() + 8);
+            }
+        }
+        if (!Double.isNaN(window.getY()) && h > 0) {
+            if (window.getY() + h > bounds.getMaxY() - 8) {
+                window.setY(Math.max(bounds.getMinY() + 8, bounds.getMaxY() - 8 - h));
+            }
+            if (window.getY() < bounds.getMinY() + 8) {
+                window.setY(bounds.getMinY() + 8);
             }
         }
     }

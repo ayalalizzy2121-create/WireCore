@@ -17,13 +17,15 @@
     <VBox styleClass="card" spacing="10">
         <HBox alignment="CENTER_LEFT" spacing="10">
             <Label text="Estado:" styleClass="form-label" minWidth="-Infinity"/>
-            <ComboBox fx:id="cmbEstadoFiltro" prefWidth="165" minWidth="135"/>
+            <ComboBox fx:id="cmbEstadoFiltro" prefWidth="165" minWidth="115"/>
             <Label text="Tipo:" styleClass="form-label" minWidth="-Infinity"/>
-            <ComboBox fx:id="cmbTipoFiltro" prefWidth="205" minWidth="165"/>
-            <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
+            <ComboBox fx:id="cmbTipoFiltro" prefWidth="205" minWidth="135"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnNuevaIncidencia" text="+ Registrar Incidencia" styleClass="btn-primary"
-                    minWidth="-Infinity" onAction="#handleNuevaIncidencia"/>
+            <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="340">
+                <Button fx:id="btnLimpiar" text="Limpiar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#handleLimpiar"/>
+                <Button fx:id="btnNuevaIncidencia" text="+ Registrar Incidencia" styleClass="btn-primary"
+                        minWidth="-Infinity" onAction="#handleNuevaIncidencia"/>
+            </FlowPane>
         </HBox>
 
         <FlowPane hgap="8" vgap="6" alignment="CENTER_LEFT" styleClass="toolbar-subrow">

@@ -26,9 +26,9 @@
     <Tab text="Resumen y Métricas">
         <VBox spacing="12" style="-fx-padding: 14;">
             <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
-                <VBox spacing="2">
+                <VBox spacing="2" minWidth="180">
                     <Label text="Indicadores Clave del Laboratorio" styleClass="section-title"/>
-                    <Label text="Métricas consolidadas de inventario, demanda estudiantil, cumplimiento y mantenimiento" styleClass="form-hint"/>
+                    <Label text="Métricas consolidadas de inventario, demanda estudiantil, cumplimiento y mantenimiento" styleClass="form-hint" wrapText="true"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Button text="Actualizar Métricas" styleClass="btn-secondary" minWidth="-Infinity" onAction="#cargarTodoReportes"/>
@@ -114,14 +114,16 @@
         <VBox spacing="12" style="-fx-padding: 14;">
             <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
                 <Label text="Categoría:" styleClass="form-label" minWidth="-Infinity"/>
-                <ComboBox fx:id="cmbDispCategoria" prefWidth="200" minWidth="150"/>
+                <ComboBox fx:id="cmbDispCategoria" prefWidth="200" minWidth="120"/>
                 <TextField fx:id="txtDispBuscar" promptText="Filtrar por código, recurso o ubicación..."
-                           minWidth="170" prefWidth="230" HBox.hgrow="ALWAYS"/>
+                           minWidth="130" prefWidth="230" HBox.hgrow="ALWAYS"/>
                 <Label fx:id="lblDispResumen" text="0 equipos" styleClass="form-hint" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirDisponibilidad"/>
-                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarDisponibilidadPdf"/>
-                <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarDisponibilidad"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="420">
+                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirDisponibilidad"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarDisponibilidadPdf"/>
+                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarDisponibilidad"/>
+                </FlowPane>
             </HBox>
             <TableView fx:id="tblDisponibilidad" VBox.vgrow="ALWAYS">
                 <columns>
@@ -141,13 +143,15 @@
     <Tab text="¿Quién Tiene Cada Equipo?">
         <VBox spacing="12" style="-fx-padding: 14;">
             <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
-                <CheckBox fx:id="chkSoloVencidos" text="Mostrar solo préstamos vencidos"/>
+                <CheckBox fx:id="chkSoloVencidos" text="Mostrar solo préstamos vencidos" wrapText="true" minWidth="140"/>
                 <Button text="Actualizar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#cargarQuienTiene"/>
                 <Label fx:id="lblQtResumen" text="0 registros" styleClass="form-hint" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirQuienTiene"/>
-                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarQuienTienePdf"/>
-                <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarQuienTiene"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="420">
+                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirQuienTiene"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarQuienTienePdf"/>
+                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarQuienTiene"/>
+                </FlowPane>
             </HBox>
             <TableView fx:id="tblQuienTiene" VBox.vgrow="ALWAYS">
                 <columns>
@@ -171,13 +175,15 @@
         <SplitPane orientation="VERTICAL" dividerPositions="0.5" style="-fx-padding: 14;">
             <VBox styleClass="card" spacing="8">
                 <HBox alignment="CENTER_LEFT" spacing="10">
-                    <Label text="Historial Completo de Préstamos" styleClass="section-title"/>
-                    <ComboBox fx:id="cmbHistPrestEstado" prefWidth="195"/>
-                    <Label fx:id="lblHistPrestResumen" text="0 préstamos" styleClass="form-hint"/>
+                    <Label text="Historial Completo de Préstamos" styleClass="section-title" minWidth="140" wrapText="true"/>
+                    <ComboBox fx:id="cmbHistPrestEstado" prefWidth="195" minWidth="135"/>
+                    <Label fx:id="lblHistPrestResumen" text="0 préstamos" styleClass="form-hint" minWidth="-Infinity"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirHistPrest"/>
-                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarHistPrestPdf"/>
-                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarHistPrestCsv"/>
+                    <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="420">
+                        <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirHistPrest"/>
+                        <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarHistPrestPdf"/>
+                        <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarHistPrestCsv"/>
+                    </FlowPane>
                 </HBox>
                 <TableView fx:id="tblHistPrestamos" VBox.vgrow="ALWAYS">
                     <columns>
@@ -196,13 +202,15 @@
 
             <VBox styleClass="card" spacing="8">
                 <HBox alignment="CENTER_LEFT" spacing="10">
-                    <Label text="Incidencias, Daños y Costos Estimados" styleClass="section-title"/>
-                    <ComboBox fx:id="cmbIncReporteEstado" prefWidth="175"/>
-                    <Label fx:id="lblIncReporteResumen" text="0 incidencias · L 0.00" styleClass="form-hint"/>
+                    <Label text="Incidencias, Daños y Costos Estimados" styleClass="section-title" minWidth="140" wrapText="true"/>
+                    <ComboBox fx:id="cmbIncReporteEstado" prefWidth="175" minWidth="125"/>
+                    <Label fx:id="lblIncReporteResumen" text="0 incidencias · L 0.00" styleClass="form-hint" minWidth="-Infinity"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirIncReporte"/>
-                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarIncReportePdf"/>
-                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarIncReporteCsv"/>
+                    <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="420">
+                        <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirIncReporte"/>
+                        <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarIncReportePdf"/>
+                        <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarIncReporteCsv"/>
+                    </FlowPane>
                 </HBox>
                 <TableView fx:id="tblIncReporte" VBox.vgrow="ALWAYS">
                     <columns>
@@ -226,13 +234,15 @@
     <Tab text="Vida Útil y Taller">
         <VBox spacing="12" style="-fx-padding: 14;">
             <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
-                <Label text="Filtro:" styleClass="form-label"/>
-                <ComboBox fx:id="cmbVidaFiltro" prefWidth="235"/>
-                <Label fx:id="lblVidaResumen" text="0 equipos" styleClass="form-hint"/>
+                <Label text="Filtro:" styleClass="form-label" minWidth="-Infinity"/>
+                <ComboBox fx:id="cmbVidaFiltro" prefWidth="235" minWidth="145"/>
+                <Label fx:id="lblVidaResumen" text="0 equipos" styleClass="form-hint" minWidth="-Infinity"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirVida"/>
-                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarVidaPdf"/>
-                <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarVidaCsv"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="420">
+                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirVida"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarVidaPdf"/>
+                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarVidaCsv"/>
+                </FlowPane>
             </HBox>
             <TableView fx:id="tblVidaUtil" VBox.vgrow="ALWAYS">
                 <columns>
@@ -256,12 +266,14 @@
         <VBox spacing="12" style="-fx-padding: 14;">
             <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
                 <Label text="Estado:" styleClass="form-label" minWidth="-Infinity"/>
-                <ComboBox fx:id="cmbAudEstado" prefWidth="175" minWidth="140"/>
+                <ComboBox fx:id="cmbAudEstado" prefWidth="175" minWidth="120"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Registrar Levantamiento" styleClass="btn-gold" minWidth="-Infinity" onAction="#handleRegistrarLevantamiento"/>
-                <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirAuditoria"/>
-                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarAuditoriaPdf"/>
-                <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarAuditoria"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="600">
+                    <Button text="Registrar Levantamiento" styleClass="btn-gold" minWidth="-Infinity" onAction="#handleRegistrarLevantamiento"/>
+                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirAuditoria"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarAuditoriaPdf"/>
+                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarAuditoria"/>
+                </FlowPane>
             </HBox>
             <TableView fx:id="tblAuditoria" VBox.vgrow="ALWAYS">
                 <columns>
@@ -282,12 +294,14 @@
     <Tab text="Actas de Auditoría">
         <VBox spacing="12" style="-fx-padding: 14;">
             <HBox styleClass="card" alignment="CENTER_LEFT" spacing="10">
-                <Label text="Actas de levantamiento físico registradas" styleClass="section-title"/>
+                <Label text="Actas de levantamiento físico registradas" styleClass="section-title" minWidth="140" wrapText="true"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button text="Actualizar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#cargarHistorialAuditorias"/>
-                <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirActas"/>
-                <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarActasPdf"/>
-                <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarActasCsv"/>
+                <FlowPane alignment="CENTER_RIGHT" hgap="8" vgap="6" prefWrapLength="520">
+                    <Button text="Actualizar" styleClass="btn-ghost" minWidth="-Infinity" onAction="#cargarHistorialAuditorias"/>
+                    <Button text="Imprimir" styleClass="btn-ghost" minWidth="-Infinity" onAction="#imprimirActas"/>
+                    <Button text="Guardar PDF" styleClass="btn-secondary" minWidth="-Infinity" onAction="#exportarActasPdf"/>
+                    <Button text="Exportar CSV" styleClass="btn-primary" minWidth="-Infinity" onAction="#exportarActasCsv"/>
+                </FlowPane>
             </HBox>
             <TableView fx:id="tblHistAuditorias" VBox.vgrow="ALWAYS">
                 <columns>
